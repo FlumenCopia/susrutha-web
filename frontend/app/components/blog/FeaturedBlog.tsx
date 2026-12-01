@@ -9,34 +9,41 @@ import { BlogSectionHeader } from "./BlogSectionHeader";
 import { getPublicBlogs, getImageDisplayUrl } from "@/app/services/api";
 import { DataLayerRibbon } from "../common/DataLayerRibbon";
 
-export function FeaturedBlog() {
-  const [blogs, setBlogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+function normalizeFeaturedBlogs(data: any[]) {
+  const sorted = [...data].sort((a: any, b: any) => {
+    if (a.isFeatured && !b.isFeatured) return -1;
+    if (!a.isFeatured && b.isFeatured) return 1;
+    const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return timeB - timeA;
+  });
+  return sorted.map((b: any, idx: number) => ({
+    slug: b.slug || `blog-${idx}`,
+    title: b.title || b.name || "Ayurveda Blog",
+    category: b.category || "Wellness",
+    excerpt: b.excerpt || b.summary || b.meta || "",
+    image: getImageDisplayUrl(b.coverImage || b.image),
+    readTime: b.readTimeMinutes ? `${b.readTimeMinutes} min read` : "5 min read",
+    date: b.publishedAt
+      ? new Date(b.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+      : "Recent",
+    author: b.authorName || b.author || "Susrutha Team",
+  }));
+}
+
+export function FeaturedBlog({ initialBlogs }: { initialBlogs?: any[] } = {}) {
+  const hasSsr = Array.isArray(initialBlogs) && initialBlogs.length > 0;
+  const [blogs, setBlogs] = useState<any[]>(() => (hasSsr ? normalizeFeaturedBlogs(initialBlogs!) : []));
+  const [loading, setLoading] = useState<boolean>(!hasSsr);
 
   useEffect(() => {
+    if (hasSsr) return;
     async function loadFeatured() {
       try {
         setLoading(true);
         const data = await getPublicBlogs();
         if (Array.isArray(data) && data.length > 0) {
-          const sorted = [...data].sort((a: any, b: any) => {
-            if (a.isFeatured && !b.isFeatured) return -1;
-            if (!a.isFeatured && b.isFeatured) return 1;
-            const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-            const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-            return timeB - timeA;
-          });
-          const normalized = sorted.map((b: any, idx: number) => ({
-            slug: b.slug || `blog-${idx}`,
-            title: b.title || b.name || "Ayurveda Blog",
-            category: b.category || "Wellness",
-            excerpt: b.excerpt || b.summary || b.meta || "",
-            image: getImageDisplayUrl(b.coverImage || b.image),
-            readTime: b.readTimeMinutes ? `${b.readTimeMinutes} min read` : "5 min read",
-            date: b.publishedAt ? new Date(b.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "Recent",
-            author: b.authorName || b.author || "Susrutha Team",
-          }));
-          setBlogs(normalized);
+          setBlogs(normalizeFeaturedBlogs(data));
         } else {
           setBlogs([]);
         }
@@ -48,7 +55,7 @@ export function FeaturedBlog() {
       }
     }
     loadFeatured();
-  }, []);
+  }, [hasSsr]);
 
   if (!loading && blogs.length === 0) {
     return null;

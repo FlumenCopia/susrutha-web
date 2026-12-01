@@ -17,10 +17,10 @@ type TestimonialItem = {
 };
 
 const stats = [
-  ["people", "25K+", "Happy Patients", "Healed with care and compassion"],
-  ["lotus", "98%", "Patient Satisfaction", "Trusted by thousands across India"],
-  ["hands", "20+", "Years of Healing", "Rooted in ancient wisdom"],
-  ["shield", "10+", "Specialized Therapies", "Holistic care for every individual"],
+  ["lotus", "40+", "Years of Heritage", "Rooted in classical Kerala Ayurveda"],
+  ["people", "40", "Inpatient Beds", "NABH-standard hospital campus at Kattakada"],
+  ["hands", "2", "Thiruvananthapuram Campuses", "Kattakada Hospital & Kowdiar City Clinic"],
+  ["shield", "100%", "Physician Supervised", "BAMS & MD (Ayur) specialists"],
 ];
 
 function getInitials(name?: string): string {

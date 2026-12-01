@@ -1,31 +1,40 @@
 import type { Metadata } from "next";
 import { SiteShell } from "../components/common/SiteShell";
+import { JsonLd } from "../components/common/JsonLd";
 import { AyurVillagePage } from "../components/ayur-village/AyurVillagePage";
+import { buildRouteMetadata, SITE_URL } from "../lib/seo";
+import { generateWebPageSchema } from "../utils/jsonLd";
 
-export const metadata: Metadata = {
-  title: "Ayurveda Village Kerala | Nature-Integrated Inpatient Wellness | Susrutha",
+export const metadata: Metadata = buildRouteMetadata({
+  title: "Ayurveda Village Kerala | Nature-Integrated Inpatient Retreat | Susrutha",
   description:
-    "Experience traditional healing in an eco-friendly sanctuary. Long-term Panchakarma retreat, organic Ayurvedic dining, yoga, and meditation in Thiruvananthapuram, Kerala.",
+    "Experience classical Panchakarma and holistic wellness in traditional Kerala cottages surrounded by nature near Thiruvananthapuram (20 km from TRV Airport).",
+  path: "/ayurveda-village",
+  image: "/images/ayurveda-village-path.webp",
+  imageAlt: "Susrutha Ayurveda Gramam Wellness Retreat in Kerala",
   keywords: [
     "ayurveda village kerala",
     "inpatient ayurvedic retreat trivandrum",
     "traditional wellness village kerala",
-    "panchakarma retreat thiruvananthapuram",
+    "panchakarma retreat thiruvananthapuram india",
   ],
-  alternates: {
-    canonical: "https://susruthaayurveda.com/ayurveda-village",
-  },
-  openGraph: {
-    title: "Ayurveda Village Kerala | Nature-Integrated Inpatient Wellness | Susrutha",
-    description:
-      "A serene healing retreat blending classical Ayurvedic therapies with natural living in Thiruvananthapuram, Kerala.",
-    url: "https://susruthaayurveda.com/ayurveda-village",
-  },
-};
+});
 
 export default function AyurvedaVillageRoute() {
+  const schema = generateWebPageSchema({
+    type: "MedicalWebPage",
+    title: "Susrutha Ayurveda Gramam & Residential Retreat",
+    description: "Residential Panchakarma and holistic lifestyle retreat in Thiruvananthapuram, Kerala.",
+    url: `${SITE_URL}/ayurveda-village`,
+    breadcrumbs: [
+      { name: "Home", url: SITE_URL },
+      { name: "Ayurveda Village", url: `${SITE_URL}/ayurveda-village` },
+    ],
+  });
+
   return (
     <SiteShell>
+      <JsonLd data={schema} />
       <AyurVillagePage />
     </SiteShell>
   );

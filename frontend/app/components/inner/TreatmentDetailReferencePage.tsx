@@ -302,7 +302,7 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
           </div>
 
           {/* Dedicated Right Visual Image Frame */}
-          <div className="condition-detail-visual" aria-hidden="true">
+          <div className="condition-detail-visual">
             <div className="condition-detail-media-frame">
               <Image
                 src={bannerImage}
@@ -419,7 +419,7 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "16px" }}>
                 {idealForItems.map((item: any, idx: number) => (
                   <div key={idx} style={{ background: "#ffffff", padding: "16px 20px", borderRadius: "16px", border: "1px solid #e8ded0" }}>
-                    <h4 style={{ fontSize: "15px", fontWeight: 700, color: "#111", margin: "0 0 4px" }}>{item.title}</h4>
+                    <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#111", margin: "0 0 4px" }}>{item.title}</h3>
                     {item.subtitle && item.subtitle !== "Physician-indicated for this clinical condition" && (
                       <p style={{ fontSize: "13px", color: "#666", margin: 0 }}>{item.subtitle}</p>
                     )}

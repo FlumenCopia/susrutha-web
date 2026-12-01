@@ -15,13 +15,152 @@ import { DoctorsStatsBanner } from "./DoctorsStatsBanner";
 import { DoctorsCTA } from "./DoctorsCTA";
 import { getPublicDoctors, getPublicDepartments, getPublicBranches, getImageDisplayUrl } from "@/app/services/api";
 
-export function DoctorsPage() {
-  const [doctorsList, setDoctorsList] = useState<DoctorItem[]>([]);
-  const [departments, setDepartments] = useState<DynamicDepartment[]>([]);
-  const [branches, setBranches] = useState<DynamicBranch[]>([]);
-  const [loading, setLoading] = useState(true);
+function normalizeDoctorRecords(rawDocs: any[]): DoctorItem[] {
+  const cleanDocs = Array.isArray(rawDocs)
+    ? rawDocs.filter((d: any) => !d.name?.includes("Test") && !d.name?.match(/\d{5,}/))
+    : [];
+  const sourceDocs = cleanDocs.length > 0 ? cleanDocs : Array.isArray(rawDocs) ? rawDocs : [];
+
+  return sourceDocs.map((d: any) => {
+    const rawDept = d.departmentId;
+    const deptName =
+      typeof rawDept === "object" && rawDept
+        ? rawDept.title
+        : typeof rawDept === "string"
+        ? rawDept
+        : "General Medicine";
+    const deptId =
+      typeof rawDept === "object" && rawDept ? rawDept.slug || rawDept._id : typeof rawDept === "string" ? rawDept : "general";
+
+    return {
+      id: d._id,
+      slug: d.slug,
+      name: d.name,
+      title: d.name,
+      designation: d.designation || "Consultant Physician",
+      qualification: d.qualifications || d.qualification || "BAMS",
+      departmentId: deptId,
+      departmentName: deptName,
+      experienceYears: d.experienceYears || 0,
+      experienceText: d.experienceYears ? `${d.experienceYears}+ Years` : "",
+      patientsCount: "",
+      rating: d.rating || 5.0,
+      reviewsCount: d.reviewCount || 0,
+      image: getImageDisplayUrl(d.photo || d.photoUrl || d.image) || "/images/dr_krishnakumar.webp",
+      location: (() => {
+        if (!d.assignedBranchIds || !Array.isArray(d.assignedBranchIds) || d.assignedBranchIds.length === 0) {
+          return "Kattakada & Kowdiar";
+        }
+        const names = d.assignedBranchIds
+          .map((b: any) => {
+            if (!b) return "";
+            if (typeof b === "string") return b;
+            if (b.shortName) return b.shortName;
+            if (b.address?.city) return b.address.city;
+            if (b.city) return b.city;
+            if (b.code) return b.code;
+            if (b.name) {
+              const clean = b.name
+                .replace(/Susrutha Institute of Ayurvedic Sciences \(Research\) and Panchakarma Hospital/i, "Kattakada Hospital")
+                .replace(/Susrutha Panchakarma Hospital OP Outlet/i, "Kowdiar Clinic")
+                .replace(/Susrutha\s+/gi, "")
+                .replace(/\(.*?\)/g, "")
+                .trim();
+              return clean.length > 20 ? clean.slice(0, 20) : clean;
+            }
+            return "Main Campus";
+          })
+          .filter(Boolean);
+        return names.slice(0, 2).join(" & ") || "Kattakada & Kowdiar";
+      })(),
+      branchIds: d.assignedBranchIds
+        ? d.assignedBranchIds.map((b: any) => (typeof b === "string" ? b : b.code || b._id || "").toLowerCase())
+        : ["kattakada"],
+      availableDays: d.availability ? d.availability.flatMap((a: any) => a.days || []) : [],
+      languages: d.languagesSpoken || ["English", "Malayalam"],
+      consultationModes: ["in-person"] as ("in-person" | "video")[],
+      focusAreas: d.specialties || [],
+      credentials: d.qualifications ? [d.qualifications, d.registrationNumber ? `Reg No: ${d.registrationNumber}` : ""].filter(Boolean) : [],
+      quote: d.quote || "",
+      bio: d.bio || "",
+      isFounder: d.isDirector || false,
+      isPopular: d.isFeatured || false,
+      isAvailableToday: true,
+      isBackendData: true,
+    };
+  });
+}
+
+function normalizeDepartmentsList(rawDepts: any[], normalizedDocs: DoctorItem[]): DynamicDepartment[] {
+  if (!Array.isArray(rawDepts) || rawDepts.length === 0) return [];
+  const deptsWithCounts: DynamicDepartment[] = rawDepts
+    .map((d: any) => {
+      const id = d.slug || d.code?.toLowerCase() || d._id;
+      const name = d.title || d.name || "Specialty Department";
+      const rawId = d._id?.toString?.() || "";
+      const doctorCount = normalizedDocs.filter(
+        (doc) =>
+          doc.departmentId === id ||
+          doc.departmentId === d.slug ||
+          doc.departmentId === rawId ||
+          doc.departmentName.toLowerCase().trim() === name.toLowerCase().trim()
+      ).length;
+      return {
+        id,
+        name,
+        icon: d.icon || d.slug || id,
+        description: d.tagline || d.overview || d.description || "Specialized Ayurvedic Treatment",
+        doctorCount,
+      };
+    })
+    .filter((dept) => dept.doctorCount > 0);
+
+  return [
+    {
+      id: "all",
+      name: "All Departments",
+      icon: "all",
+      description: "View all specialized medical departments",
+      doctorCount: normalizedDocs.length,
+    },
+    ...deptsWithCounts,
+  ];
+}
+
+function normalizeBranchesList(rawBranches: any[]): DynamicBranch[] {
+  if (!Array.isArray(rawBranches) || rawBranches.length === 0) return [];
+  return [
+    { id: "all", name: "All Branches", shortName: "All Locations" },
+    ...rawBranches.map((b: any) => ({
+      id: (b.code || b.slug || b._id || "").toLowerCase(),
+      name: b.name,
+      shortName: b.city || b.name,
+    })),
+  ];
+}
+
+type DoctorsPageProps = {
+  initialDoctors?: any[];
+  initialDepartments?: any[];
+  initialBranches?: any[];
+};
+
+export function DoctorsPage({ initialDoctors, initialDepartments, initialBranches }: DoctorsPageProps = {}) {
+  const ssrDocs = useMemo(
+    () => (Array.isArray(initialDoctors) && initialDoctors.length > 0 ? normalizeDoctorRecords(initialDoctors) : []),
+    [initialDoctors]
+  );
+  const [doctorsList, setDoctorsList] = useState<DoctorItem[]>(ssrDocs);
+  const [departments, setDepartments] = useState<DynamicDepartment[]>(() =>
+    normalizeDepartmentsList(initialDepartments || [], ssrDocs)
+  );
+  const [branches, setBranches] = useState<DynamicBranch[]>(() =>
+    normalizeBranchesList(initialBranches || [])
+  );
+  const [loading, setLoading] = useState(ssrDocs.length === 0);
 
   useEffect(() => {
+    if (ssrDocs.length > 0) return;
     async function loadAllData() {
       setLoading(true);
       try {
@@ -31,127 +170,10 @@ export function DoctorsPage() {
           getPublicBranches(),
         ]);
 
-        // 1. Normalize Doctors from backend (filter out test records)
-        const cleanDocs = Array.isArray(rawDocs)
-          ? rawDocs.filter((d: any) => !d.name?.includes('Test') && !d.name?.match(/\d{5,}/))
-          : [];
-        const sourceDocs = cleanDocs.length > 0 ? cleanDocs : (Array.isArray(rawDocs) ? rawDocs : []);
-
-        const normalizedDocs: DoctorItem[] = sourceDocs.map((d: any) => {
-          const rawDept = d.departmentId;
-          const deptName = typeof rawDept === "object" && rawDept ? rawDept.title : typeof rawDept === "string" ? rawDept : "General Medicine";
-          const deptId = typeof rawDept === "object" && rawDept ? rawDept.slug || rawDept._id : typeof rawDept === "string" ? rawDept : "general";
-
-          return {
-            id: d._id,
-            slug: d.slug,
-            name: d.name,
-            title: d.name,
-            designation: d.designation || "Consultant Physician",
-            qualification: d.qualifications || d.qualification || "BAMS",
-            departmentId: deptId,
-            departmentName: deptName,
-            experienceYears: d.experienceYears || 0,
-            experienceText: d.experienceYears ? `${d.experienceYears}+ Years` : "",
-            patientsCount: "",
-            rating: d.rating || 5.0,
-            reviewsCount: d.reviewCount || 0,
-            image: getImageDisplayUrl(d.photo || d.photoUrl || d.image),
-            location: (() => {
-              if (!d.assignedBranchIds || !Array.isArray(d.assignedBranchIds) || d.assignedBranchIds.length === 0) {
-                return "Kattakada & Kowdiar";
-              }
-              const names = d.assignedBranchIds.map((b: any) => {
-                if (!b) return "";
-                if (typeof b === "string") return b;
-                if (b.shortName) return b.shortName;
-                if (b.address?.city) return b.address.city;
-                if (b.city) return b.city;
-                if (b.code) return b.code;
-                if (b.name) {
-                  let clean = b.name
-                    .replace(/Susrutha Institute of Ayurvedic Sciences \(Research\) and Panchakarma Hospital/i, "Kattakada Hospital")
-                    .replace(/Susrutha Panchakarma Hospital OP Outlet/i, "Kowdiar Clinic")
-                    .replace(/Susrutha\s+/gi, "")
-                    .replace(/\(.*?\)/g, "")
-                    .trim();
-                  return clean.length > 20 ? clean.slice(0, 20) : clean;
-                }
-                return "Main Campus";
-              }).filter(Boolean);
-              return names.slice(0, 2).join(" & ") || "Kattakada & Kowdiar";
-            })(),
-            branchIds: d.assignedBranchIds
-              ? d.assignedBranchIds.map((b: any) => (typeof b === "string" ? b : b.code || b._id || "").toLowerCase())
-              : ["kattakada"],
-            availableDays: d.availability ? d.availability.flatMap((a: any) => a.days || []) : [],
-            languages: d.languagesSpoken || ["English", "Malayalam"],
-            consultationModes: ["in-person"] as ("in-person" | "video")[],
-            focusAreas: d.specialties || [],
-            credentials: d.qualifications ? [d.qualifications, d.registrationNumber ? `Reg No: ${d.registrationNumber}` : ''].filter(Boolean) : [],
-            quote: d.quote || "",
-            bio: d.bio || "",
-            isFounder: d.isDirector || false,
-            isPopular: d.isFeatured || false,
-            isAvailableToday: true,
-            isBackendData: true,
-          };
-        });
-
+        const normalizedDocs = normalizeDoctorRecords(rawDocs);
         setDoctorsList(normalizedDocs);
-
-        // 2. Normalize Departments from backend & calculate assigned doctor count
-        if (Array.isArray(rawDepts) && rawDepts.length > 0) {
-          const deptsWithCounts: DynamicDepartment[] = rawDepts
-            .map((d: any) => {
-              const id = d.slug || d.code?.toLowerCase() || d._id;
-              const name = d.title || d.name || "Specialty Department";
-              const rawId = d._id?.toString?.() || "";
-
-              // Count doctors assigned to this department
-              const doctorCount = normalizedDocs.filter(
-                (doc) =>
-                  doc.departmentId === id ||
-                  doc.departmentId === d.slug ||
-                  doc.departmentId === rawId ||
-                  doc.departmentName.toLowerCase().trim() === name.toLowerCase().trim()
-              ).length;
-
-              return {
-                id,
-                name,
-                icon: d.icon || d.slug || id,
-                description: d.tagline || d.overview || d.description || "Specialized Ayurvedic Treatment",
-                doctorCount,
-              };
-            })
-            // Only keep departments that have assigned doctors
-            .filter((dept) => dept.doctorCount > 0);
-
-          setDepartments([
-            {
-              id: "all",
-              name: "All Departments",
-              icon: "all",
-              description: "View all specialized medical departments",
-              doctorCount: normalizedDocs.length,
-            },
-            ...deptsWithCounts,
-          ]);
-        }
-
-        // 3. Normalize Branches from backend
-        if (Array.isArray(rawBranches) && rawBranches.length > 0) {
-          const bList: DynamicBranch[] = rawBranches.map((b: any) => ({
-            id: (b.code || b.slug || b._id || "").toLowerCase(),
-            name: b.name,
-            shortName: b.city || b.name,
-          }));
-          setBranches([
-            { id: "all", name: "All Branches", shortName: "All Locations" },
-            ...bList,
-          ]);
-        }
+        setDepartments(normalizeDepartmentsList(rawDepts, normalizedDocs));
+        setBranches(normalizeBranchesList(rawBranches));
       } catch (err) {
         console.error("Failed to load doctor page data:", err);
       } finally {
@@ -160,7 +182,7 @@ export function DoctorsPage() {
     }
 
     loadAllData();
-  }, []);
+  }, [ssrDocs.length]);
 
   // Filter and view states
   const [searchQuery, setSearchQuery] = useState("");
@@ -324,7 +346,7 @@ export function DoctorsPage() {
       />
 
       {/* 4. Doctors Listing (Grid or List View) */}
-      <main className="doctors-list-section">
+      <div className="doctors-list-section">
         {loading ? (
           <div className="doctors-empty-state" style={{ padding: "60px 20px" }}>
             <span className="apt-doctor-loading-spinner" style={{ width: "36px", height: "36px", margin: "0 auto 16px auto" }} />
@@ -361,7 +383,7 @@ export function DoctorsPage() {
             </button>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 5. Doctor Match Assistant Recommendation Widget */}
       {/* <DoctorMatchAssistant /> */}

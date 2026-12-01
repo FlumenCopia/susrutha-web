@@ -21,6 +21,7 @@ export function DoctorsHero({ searchQuery, onSearchChange, onSearchSubmit }: Doc
               <input
                 type="text"
                 className="doctors-hero-search-input"
+                aria-label="Search Ayurvedic doctors by name, specialty, or qualification"
                 placeholder="Search by doctor name, specialty (Panchakarma, Spine), qualification..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}

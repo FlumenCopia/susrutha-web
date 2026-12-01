@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "../../components/common/SiteShell";
+import { JsonLd } from "../../components/common/JsonLd";
 import { PackageDetailReferencePage } from "../../components/inner/PackageDetailReferencePage";
-import { getPublicPackageBySlug, getPublicPackages } from "../../services/api";
+import { getPublicPackageBySlug } from "../../services/api";
+import { buildRouteMetadata } from "../../lib/seo";
+import { generatePackageSchema } from "../../utils/jsonLd";
 
 type PackageDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -15,38 +18,38 @@ export async function generateMetadata({ params }: PackageDetailPageProps): Prom
   const pkg = await getPublicPackageBySlug(slug);
 
   if (!pkg) {
-    return {
+    return buildRouteMetadata({
       title: "Care Package | Susrutha Ayurveda",
-    };
+      description: "Panchakarma and Ayurvedic wellness care package details in Thiruvananthapuram, Kerala.",
+      path: `/packages/${slug}`,
+      noindex: true,
+    });
   }
 
-  const title = `${pkg.title || pkg.name || "Ayurvedic Package"} in Kerala | Susrutha Ayurveda Trivandrum`;
+  const name = pkg.title || pkg.name || "Ayurvedic Package";
+  const title = `${name} in Trivandrum, Kerala | Susrutha Ayurveda Package`;
   const description =
     pkg.shortDescription ||
+    pkg.overview ||
     pkg.description ||
     pkg.text ||
-    `Comprehensive ${pkg.title || "Panchakarma"} care package at Susrutha Ayurveda Hospital, Thiruvananthapuram, Kerala. Physician consultation, daily therapies & accommodation included.`;
+    `Comprehensive ${name} care package at Susrutha Ayurveda Hospital in Thiruvananthapuram, Kerala. Physician consultation, daily therapies, medicines & Sattvic diet.`;
 
-  return {
+  return buildRouteMetadata({
     title,
-    description: description.slice(0, 160),
+    description,
+    path: `/packages/${slug}`,
+    image: pkg.image || pkg.coverImage || "/images/treatment-panchakarma.webp",
+    imageAlt: `${name} at Susrutha Ayurveda Kerala`,
     keywords: [
-      pkg.title,
-      `${pkg.title} kerala`,
-      "panchakarma package trivandrum",
-      "ayurvedic treatment package",
+      name,
+      `${name} kerala`,
+      `${name} trivandrum`,
+      "panchakarma package kerala",
+      "ayurvedic treatment package india",
       "susrutha ayurveda",
     ],
-    alternates: {
-      canonical: `https://susruthaayurveda.com/packages/${slug}`,
-    },
-    openGraph: {
-      title,
-      description: description.slice(0, 160),
-      url: `https://susruthaayurveda.com/packages/${slug}`,
-      images: pkg.image || pkg.coverImage ? [pkg.image || pkg.coverImage] : undefined,
-    },
-  };
+  });
 }
 
 export default async function PackageDetailPage({ params }: PackageDetailPageProps) {
@@ -57,8 +60,11 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
     notFound();
   }
 
+  const packageSchema = generatePackageSchema(pkg, slug);
+
   return (
     <SiteShell>
+      <JsonLd data={packageSchema} />
       <PackageDetailReferencePage pkg={pkg} />
     </SiteShell>
   );

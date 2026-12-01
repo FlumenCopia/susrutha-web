@@ -342,9 +342,16 @@ export function NavbarSearch() {
                       <div
                         key={item.id}
                         role="option"
+                        tabIndex={0}
                         aria-selected={isSelected}
                         className={`search-result-item ${isSelected ? "is-selected" : ""}`}
                         onClick={() => handleSelectResult(item.href)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleSelectResult(item.href);
+                          }
+                        }}
                       >
                         <div className="search-item-avatar">
                           <Image src={item.image || "/images/doctor-portrait.webp"} alt={item.title} width={40} height={40} />
@@ -376,9 +383,16 @@ export function NavbarSearch() {
                       <div
                         key={item.id}
                         role="option"
+                        tabIndex={0}
                         aria-selected={isSelected}
                         className={`search-result-item ${isSelected ? "is-selected" : ""}`}
                         onClick={() => handleSelectResult(item.href)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleSelectResult(item.href);
+                          }
+                        }}
                       >
                         <div className="search-item-thumb">
                           <Image src={item.image || "/images/treatment-panchakarma.webp"} alt={item.title} width={40} height={40} />
@@ -411,9 +425,16 @@ export function NavbarSearch() {
                       <div
                         key={item.id}
                         role="option"
+                        tabIndex={0}
                         aria-selected={isSelected}
                         className={`search-result-item ${isSelected ? "is-selected" : ""}`}
                         onClick={() => handleSelectResult(item.href)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleSelectResult(item.href);
+                          }
+                        }}
                       >
                         <div className="search-item-icon-box" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
                           <Activity size={15} />
@@ -465,10 +486,11 @@ export function NavbarSearch() {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search treatments, doctors..."
+                aria-label="Search treatments, doctors, and conditions"
                 className="mobile-search-input"
               />
               {query ? (
-                <button type="button" className="nav-search-clear-btn" onClick={clearQuery}>
+                <button type="button" className="nav-search-clear-btn" onClick={clearQuery} aria-label="Clear search query">
                   <X size={14} />
                 </button>
               ) : null}
@@ -486,12 +508,21 @@ export function NavbarSearch() {
           <div className="mobile-search-body">
 
             {query.trim() && results.all.length > 0 && (
-              <div className="search-results-list">
+              <div className="search-results-list" role="listbox">
                 {results.doctors.map((item) => (
                   <div
                     key={item.id}
+                    role="option"
+                    tabIndex={0}
+                    aria-selected={false}
                     className="search-result-item"
                     onClick={() => handleSelectResult(item.href)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleSelectResult(item.href);
+                      }
+                    }}
                   >
                     <div className="search-item-avatar">
                       <Image src={item.image || "/images/doctor-portrait.webp"} alt={item.title} width={40} height={40} />
@@ -507,8 +538,17 @@ export function NavbarSearch() {
                 {results.treatments.map((item) => (
                   <div
                     key={item.id}
+                    role="option"
+                    tabIndex={0}
+                    aria-selected={false}
                     className="search-result-item"
                     onClick={() => handleSelectResult(item.href)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleSelectResult(item.href);
+                      }
+                    }}
                   >
                     <div className="search-item-thumb">
                       <Image src={item.image || "/images/treatment-panchakarma.webp"} alt={item.title} width={40} height={40} />
@@ -524,8 +564,17 @@ export function NavbarSearch() {
                 {results.conditions.map((item) => (
                   <div
                     key={item.id}
+                    role="option"
+                    tabIndex={0}
+                    aria-selected={false}
                     className="search-result-item"
                     onClick={() => handleSelectResult(item.href)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleSelectResult(item.href);
+                      }
+                    }}
                   >
                     <div className="search-item-icon-box"><ClipboardList size={16} strokeWidth={1.75} /></div>
                     <div className="search-item-info">

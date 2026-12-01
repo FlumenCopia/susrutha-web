@@ -52,60 +52,6 @@ function sortTreatmentItems(items: any[], sortKey: string) {
   return sorted;
 }
 
-export function TreatmentsPageContent() {
-  const [categories, setCategories] = useState<{ label: string; icon: string }[]>([
-    { label: "All Treatments", icon: "apps" },
-  ]);
-  const [activeCategory, setActiveCategory] = useState("All Treatments");
-  const [sortBy, setSortBy] = useState("popular");
-  const [treatments, setTreatments] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(false);
-  const [totalCount, setTotalCount] = useState<number>(0);
-
-  const categoryTrackRef = useRef<HTMLDivElement>(null);
-  const observerTarget = useRef<HTMLDivElement>(null);
-
-  // Load dynamic categories from backend database
-  useEffect(() => {
-    async function loadDynamicCategories() {
-      try {
-        const backendCats = await getPublicTreatmentCategories();
-        if (Array.isArray(backendCats) && backendCats.length > 0) {
-          const dynamicPills = [
-            { label: "All Treatments", icon: "apps" },
-            ...backendCats.map((catName: string) => ({
-              label: catName,
-              icon: getCategoryIcon(catName),
-            })),
-          ];
-          setCategories(dynamicPills);
-        }
-      } catch (err) {
-        console.error("Failed to load backend categories:", err);
-      }
-    }
-    loadDynamicCategories();
-  }, []);
-
-  // Fetch treatments from backend API with category, sort, page, and limit
-  const fetchTreatments = useCallback(async (cat: string, sort: string, targetPage: number, append: boolean = false) => {
-    try {
-      if (append) {
-        setLoadingMore(true);
-      } else {
-        setLoading(true);
-      }
-
-      const queryParams: any = { page: targetPage, limit: 9, sort };
-      if (cat !== "All Treatments") queryParams.category = cat;
-
-      const res: any = await getPublicTreatments(queryParams);
-      let items: any[] = [];
-      let paginationMeta: any = { total: 0, hasMore: false };
-
 const TREATMENT_FALLBACK_IMAGES: Record<string, string> = {
   basti: "/images/treatment-kati-vasti.webp",
   vasti: "/images/treatment-kati-vasti.webp",
@@ -132,27 +78,108 @@ function resolveTreatmentImage(t: any): string {
   return TREATMENT_FALLBACK_IMAGES.default;
 }
 
+function mapTreatmentCardItem(t: any) {
+  return {
+    slug: t.slug,
+    title: t.name || t.title,
+    text: t.shortDescription || t.subtitle || t.overview || "",
+    time: t.durationMinutes
+      ? `${t.durationMinutes}${typeof t.durationMinutes === "number" || !isNaN(Number(t.durationMinutes)) ? " Mins" : ""}`
+      : "",
+    image: resolveTreatmentImage(t),
+    category: t.category || "",
+    isBackendData: true,
+  };
+}
+
+type TreatmentsPageContentProps = {
+  initialTreatments?: any[];
+  initialCategories?: string[];
+  initialTotal?: number;
+  initialHasMore?: boolean;
+};
+
+export function TreatmentsPageContent({
+  initialTreatments,
+  initialCategories,
+  initialTotal,
+  initialHasMore,
+}: TreatmentsPageContentProps = {}) {
+  const hasSsrTreatments = Array.isArray(initialTreatments) && initialTreatments.length > 0;
+  const hasSsrCats = Array.isArray(initialCategories) && initialCategories.length > 0;
+
+  const [categories, setCategories] = useState<{ label: string; icon: string }[]>(() =>
+    hasSsrCats
+      ? [
+          { label: "All Treatments", icon: "apps" },
+          ...initialCategories!.map((catName: string) => ({
+            label: catName,
+            icon: getCategoryIcon(catName),
+          })),
+        ]
+      : [{ label: "All Treatments", icon: "apps" }]
+  );
+  const [activeCategory, setActiveCategory] = useState("All Treatments");
+  const [sortBy, setSortBy] = useState("popular");
+  const [treatments, setTreatments] = useState<any[]>(() =>
+    hasSsrTreatments ? sortTreatmentItems(initialTreatments!.map(mapTreatmentCardItem), "popular") : []
+  );
+  const [loading, setLoading] = useState<boolean>(!hasSsrTreatments);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [page, setPage] = useState<number>(1);
+  const [hasMore, setHasMore] = useState<boolean>(Boolean(initialHasMore));
+  const [totalCount, setTotalCount] = useState<number>(
+    typeof initialTotal === "number" ? initialTotal : hasSsrTreatments ? initialTreatments!.length : 0
+  );
+
+  const categoryTrackRef = useRef<HTMLDivElement>(null);
+  const observerTarget = useRef<HTMLDivElement>(null);
+  const skippedInitialFetch = useRef(false);
+
+  // Load dynamic categories from backend database if not provided via SSR
+  useEffect(() => {
+    if (hasSsrCats) return;
+    async function loadDynamicCategories() {
+      try {
+        const backendCats = await getPublicTreatmentCategories();
+        if (Array.isArray(backendCats) && backendCats.length > 0) {
+          const dynamicPills = [
+            { label: "All Treatments", icon: "apps" },
+            ...backendCats.map((catName: string) => ({
+              label: catName,
+              icon: getCategoryIcon(catName),
+            })),
+          ];
+          setCategories(dynamicPills);
+        }
+      } catch (err) {
+        console.error("Failed to load backend categories:", err);
+      }
+    }
+    loadDynamicCategories();
+  }, [hasSsrCats]);
+
+  // Fetch treatments from backend API with category, sort, page, and limit
+  const fetchTreatments = useCallback(async (cat: string, sort: string, targetPage: number, append: boolean = false) => {
+    try {
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
+
+      const queryParams: any = { page: targetPage, limit: 9, sort };
+      if (cat !== "All Treatments") queryParams.category = cat;
+
+      const res: any = await getPublicTreatments(queryParams);
+      let items: any[] = [];
+      let paginationMeta: any = { total: 0, hasMore: false };
+
       if (res && Array.isArray(res.items)) {
-        items = res.items.map((t: any) => ({
-          slug: t.slug,
-          title: t.name || t.title,
-          text: t.shortDescription || t.subtitle || t.overview || "",
-          time: t.durationMinutes ? `${t.durationMinutes}${typeof t.durationMinutes === 'number' || !isNaN(Number(t.durationMinutes)) ? ' Mins' : ''}` : '',
-          image: resolveTreatmentImage(t),
-          category: t.category || "",
-          isBackendData: true,
-        }));
+        items = res.items.map(mapTreatmentCardItem);
         paginationMeta = res.pagination || { total: items.length, hasMore: false };
       } else if (Array.isArray(res)) {
-        items = res.map((t: any) => ({
-          slug: t.slug,
-          title: t.name || t.title,
-          text: t.shortDescription || t.subtitle || t.overview || "",
-          time: t.durationMinutes ? `${t.durationMinutes}${typeof t.durationMinutes === 'number' || !isNaN(Number(t.durationMinutes)) ? ' Mins' : ''}` : '',
-          image: resolveTreatmentImage(t),
-          category: t.category || "",
-          isBackendData: true,
-        }));
+        items = res.map(mapTreatmentCardItem);
         paginationMeta = { total: items.length, hasMore: false };
       } else {
         items = [];
@@ -180,9 +207,14 @@ function resolveTreatmentImage(t: any): string {
 
   // Initial & Filter change effect
   useEffect(() => {
+    if (!skippedInitialFetch.current && hasSsrTreatments && activeCategory === "All Treatments" && sortBy === "popular") {
+      skippedInitialFetch.current = true;
+      return;
+    }
+    skippedInitialFetch.current = true;
     setPage(1);
     fetchTreatments(activeCategory, sortBy, 1, false);
-  }, [activeCategory, sortBy, fetchTreatments]);
+  }, [activeCategory, sortBy, fetchTreatments, hasSsrTreatments]);
 
   // Load More handler for infinite scroll
   const handleLoadMore = () => {
@@ -205,7 +237,7 @@ function resolveTreatmentImage(t: any): string {
       {/* Banner Section */}
       <section className="treatment-reference-page" aria-labelledby="treatment-reference-title">
         <div className="treatment-reference-hero">
-          <div className="treatment-hero-bg-wrap" aria-hidden="true">
+          <div className="treatment-hero-bg-wrap">
             <Image
               src="/images/treatment-sirodhara.webp"
               alt="Authentic Ayurvedic Shirodhara treatment"
@@ -368,6 +400,7 @@ function resolveTreatmentImage(t: any): string {
         {hasMore && (
           <div style={{ textAlign: "center", marginTop: "40px" }} ref={observerTarget}>
             <button
+              type="button"
               onClick={handleLoadMore}
               disabled={loadingMore}
               style={{

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "../../components/common/SiteShell";
+import { JsonLd } from "../../components/common/JsonLd";
 import { BlogDetailPageView } from "../../components/blog/BlogDetailPageView";
-import { getPublicBlogBySlug, getPublicBlogs } from "../../services/api";
+import { getPublicBlogBySlug } from "../../services/api";
+import { buildRouteMetadata } from "../../lib/seo";
+import { generateBlogPostingSchema } from "../../utils/jsonLd";
 
 type BlogDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -15,38 +18,37 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
   const post = await getPublicBlogBySlug(slug);
 
   if (!post) {
-    return {
+    return buildRouteMetadata({
       title: "Health Article | Susrutha Ayurveda",
-    };
+      description: "Ayurvedic health article at Susrutha Ayurveda Thiruvananthapuram.",
+      path: `/blogs/${slug}`,
+      noindex: true,
+    });
   }
 
-  const title = `${post.title} | Susrutha Ayurveda Blog`;
+  const title = `${post.title} | Susrutha Ayurveda Health Guide`;
   const description =
     post.excerpt ||
     post.summary ||
     post.description ||
-    `Read clinical insights on ${post.title} by Ayurvedic physicians at Susrutha Ayurveda Hospital & Clinic, Thiruvananthapuram, Kerala.`;
+    `Read clinical insights on ${post.title} from Susrutha Ayurveda Hospital & Clinic in Thiruvananthapuram, Kerala.`;
 
-  return {
+  return buildRouteMetadata({
     title,
-    description: description.slice(0, 160),
+    description,
+    path: `/blogs/${slug}`,
+    type: "article",
+    publishedTime: post.publishedAt || post.createdAt,
+    modifiedTime: post.updatedAt || post.publishedAt,
+    image: post.coverImage || post.image || "/images/banner_holistic_health.jpg",
+    imageAlt: post.title,
     keywords: [
       post.title,
-      "ayurveda health tips",
-      "panchakarma insights kerala",
+      "ayurveda health tips kerala",
+      "panchakarma insights trivandrum",
       "susrutha ayurveda blog",
     ],
-    alternates: {
-      canonical: `https://susruthaayurveda.com/blogs/${slug}`,
-    },
-    openGraph: {
-      title,
-      description: description.slice(0, 160),
-      url: `https://susruthaayurveda.com/blogs/${slug}`,
-      type: "article",
-      images: post.coverImage || post.image ? [post.coverImage || post.image] : undefined,
-    },
-  };
+  });
 }
 
 export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
@@ -57,8 +59,11 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     notFound();
   }
 
+  const articleSchema = generateBlogPostingSchema(post, slug);
+
   return (
     <SiteShell>
+      <JsonLd data={articleSchema} />
       <BlogDetailPageView post={post} slug={slug} />
     </SiteShell>
   );

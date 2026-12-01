@@ -40,11 +40,12 @@ const navSections = [
   {
     title: "Our Locations",
     links: [
-      { label: "Kattakada Main Hospital", href: "/branches#kattakada" },
-      { label: "Kowdiar City OP", href: "/branches#kowdiar" },
+      { label: "Kattakada Main Hospital", href: "/branches/kattakada" },
+      { label: "Kowdiar City Clinic", href: "/branches/kowdiar" },
       { label: "Ayurveda Village", href: "/ayurveda-village" },
-      { label: "Patient Care", href: "/patient-care" },
       { label: "Departments", href: "/departments" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms & Disclaimer", href: "/terms" },
       { label: "Contact Us", href: "/contact-us" },
     ],
   },
@@ -149,19 +150,19 @@ export function Footer() {
               />
             </div>
 
-            {/* Main Branch Location Info - Perfectly Aligned */}
+            {/* Main & Kowdiar Branch Location Info */}
             <div className="luxury-footer-location-info">
-              <h4 className="luxury-footer-branch-name">
+              <p className="luxury-footer-branch-name">
                 {mainBranchInfo.name && mainBranchInfo.name.toLowerCase().includes("susrutha")
-                  ? "Kattakada Main Hospital Campus"
+                  ? "Kattakada Hospital & Kowdiar Clinic"
                   : mainBranchInfo.name}
-              </h4>
+              </p>
 
               <div className="luxury-footer-address-row">
                 <MapPin size={16} strokeWidth={1.8} className="luxury-footer-icon" />
                 <p className="luxury-footer-address-text">
-                  Opposite Christian College, Kattakada,<br />
-                  Thiruvananthapuram, Kerala – 695572
+                  Kattakada Campus: Opp. Christian College, Trivandrum – 695572<br />
+                  Kowdiar Clinic: Urban Heights, Opp. Income Tax Office – 695003
                 </p>
               </div>
 
@@ -169,9 +170,11 @@ export function Footer() {
                 <div className="luxury-footer-contact-row">
                   <Phone size={15} strokeWidth={1.8} className="luxury-footer-icon" />
                   <div className="luxury-footer-contact-links">
-                    <a href={`tel:${mainBranchInfo.phone.replaceAll(" ", "")}`}>Ph: {mainBranchInfo.phone}</a>
+                    <a href={`tel:${mainBranchInfo.phone.replaceAll(" ", "")}`}>Kattakada: {mainBranchInfo.phone}</a>
                     <span className="sep">•</span>
-                    <a href={`tel:${mainBranchInfo.mobile.replaceAll(" ", "")}`}>Mob: {mainBranchInfo.mobile}</a>
+                    <a href={`tel:${mainBranchInfo.mobile.replaceAll(" ", "")}`}>{mainBranchInfo.mobile}</a>
+                    <span className="sep">•</span>
+                    <a href="tel:+918075433728">Kowdiar: +91 80754 33728</a>
                   </div>
                 </div>
 
@@ -217,11 +220,11 @@ export function Footer() {
 
           {/* Grand Statement */}
           <div className="luxury-footer-col-statement">
-            <h2 className="luxury-footer-heading">
+            <p className="luxury-footer-heading">
               WE RESTORE BALANCE
               <br />
               &amp; INNER HARMONY
-            </h2>
+            </p>
             <p className="luxury-footer-desc">
               Relax your body and mind with authentic Ayurvedic therapies and classical healing designed to release stress, restore energy, and enhance overall well-being in a calm, soothing atmosphere.
             </p>

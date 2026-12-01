@@ -1,10 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BlogSectionHeader } from "./BlogSectionHeader";
 
 const blogAuthors = [
   {
-    name: "Dr. Susrutha Clinical Team",
-    role: "Chief Ayurvedic Physicians & Researchers",
+    name: "Susrutha Clinical Team",
+    role: "Senior BAMS & MD Ayurvedic Physicians",
     image: "/images/kattakada-hero-landscape.webp",
   },
 ];
@@ -21,8 +22,8 @@ export function AuthorSection() {
               <h3>{author.name}</h3>
               <p>{author.role}</p>
               <span>
-                <a href="#" aria-label={`${author.name} on LinkedIn`}>in</a>
-                <a href="#" aria-label={`${author.name} articles`}>ar</a>
+                <Link href="/doctors" aria-label={`Consult ${author.name} physicians`}>Consult Doctors</Link>
+                <Link href="/blogs" aria-label={`Browse all articles by ${author.name}`}>All Articles</Link>
               </span>
             </div>
           </article>

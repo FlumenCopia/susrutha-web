@@ -32,7 +32,9 @@ import {
   getPublicDepartments,
   getPublicPackages,
   getPublicTreatments,
-  getImageDisplayUrl
+  getImageDisplayUrl,
+  submitAppointmentBooking,
+  submitContactEnquiry
 } from "../../services/api";
 
 const defaultTimeSlots = [
@@ -180,6 +182,7 @@ function AppointmentWizardContent() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingReference, setBookingReference] = useState("");
 
   // Load Live Doctors, Branches, Departments, Packages & Treatments from Backend API
@@ -503,8 +506,9 @@ function AppointmentWizardContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!patientName || !patientPhone) {
-      alert("Please enter your full name and contact phone number.");
+    setSubmitError(null);
+    if (!patientName.trim() || !patientPhone.trim()) {
+      setSubmitError("Please enter your full name and contact phone number.");
       return;
     }
     setIsSubmitting(true);
@@ -512,95 +516,76 @@ function AppointmentWizardContent() {
     setBookingReference(refCode);
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1/public";
-
       if (bookingMode === "PACKAGE") {
-        const response = await fetch(`${apiBase}/contact`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: patientName,
-            phone: patientPhone,
-            email: patientEmail || undefined,
-            subject: `Care Package Booking: ${selectedPackage?.title || "Residential Care"}`,
-            leadType: "PACKAGE_BOOKING",
-            packageId: selectedPackage?._id || selectedPackage?.id,
-            branchId: selectedBranch?._id || selectedBranch?.id,
-            preferredDate: appointmentDate,
-            message: `Selected Duration: ${selectedDurationDays} Days Stay | Accommodation: ${selectedAccommodation} | Campus Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
-          }),
+        const data = await submitContactEnquiry({
+          name: patientName.trim(),
+          phone: patientPhone.trim(),
+          email: patientEmail.trim() || undefined,
+          subject: `Care Package Booking: ${selectedPackage?.title || "Residential Care"}`,
+          leadType: "PACKAGE_BOOKING",
+          packageId: selectedPackage?._id || selectedPackage?.id,
+          branchId: selectedBranch?._id || selectedBranch?.id,
+          preferredDate: appointmentDate,
+          message: `Selected Duration: ${selectedDurationDays} Days Stay | Accommodation: ${selectedAccommodation} | Campus Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
         });
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-          alert(`Package Lead Error: ${data?.message || "Submission failed"}`);
+        if (!data?.ok) {
+          setSubmitError(data?.message || "Package lead submission failed. Please try again.");
           return;
         }
         setIsSubmitted(true);
       } else if (bookingMode === "TREATMENT") {
-        const response = await fetch(`${apiBase}/contact`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: patientName,
-            phone: patientPhone,
-            email: patientEmail || undefined,
-            subject: `Therapy Reservation: ${selectedTreatment?.title || "Single Procedure"}`,
-            leadType: "SINGLE_TREATMENT",
-            treatmentId: selectedTreatment?._id || selectedTreatment?.id,
-            branchId: selectedBranch?._id || selectedBranch?.id,
-            preferredDate: appointmentDate,
-            preferredTimeSlot: selectedSlot?.label || "09:00 AM",
-            message: `Therapy Title: ${selectedTreatment?.title} | Session Time: ${selectedSlot?.label} | Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
-          }),
+        const data = await submitContactEnquiry({
+          name: patientName.trim(),
+          phone: patientPhone.trim(),
+          email: patientEmail.trim() || undefined,
+          subject: `Therapy Reservation: ${selectedTreatment?.title || "Single Procedure"}`,
+          leadType: "SINGLE_TREATMENT",
+          treatmentId: selectedTreatment?._id || selectedTreatment?.id,
+          branchId: selectedBranch?._id || selectedBranch?.id,
+          preferredDate: appointmentDate,
+          preferredTimeSlot: selectedSlot?.label || "09:00 AM",
+          message: `Therapy Title: ${selectedTreatment?.title} | Session Time: ${selectedSlot?.label} | Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
         });
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-          alert(`Therapy Lead Error: ${data?.message || "Submission failed"}`);
+        if (!data?.ok) {
+          setSubmitError(data?.message || "Therapy reservation failed. Please try again.");
           return;
         }
         setIsSubmitted(true);
       } else {
-        // DOCTOR OPD Appointment
-        const response = await fetch(`${apiBase}/appointment`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            bookingReference: refCode,
-            name: patientName,
-            phone: patientPhone,
-            email: patientEmail || undefined,
-            date: appointmentDate,
-            symptoms: healthConcern || undefined,
-            patientAge: patientAge ? parseInt(patientAge, 10) : undefined,
-            patientGender,
-            consultationMode: "IN_PERSON",
-            branchId: selectedBranch?._id || selectedBranch?.id,
-            branchName: selectedBranch?.name,
-            doctorId: selectedDoctor?._id || selectedDoctor?.id,
-            doctorName: selectedDoctor?.name,
-            specialty: selectedSpecialty?.title,
-            appointmentDate,
-            preferredTimeSlot: selectedSlot?.label || "10:00 AM",
-            timeSlot: selectedSlot?.label || "10:00 AM",
-            healthIssueDescription: healthConcern || undefined,
-          }),
+        const data = await submitAppointmentBooking({
+          bookingReference: refCode,
+          name: patientName.trim(),
+          phone: patientPhone.trim(),
+          email: patientEmail.trim() || undefined,
+          date: appointmentDate,
+          symptoms: healthConcern.trim() || undefined,
+          patientAge: patientAge ? parseInt(patientAge, 10) : undefined,
+          patientGender,
+          consultationMode: "IN_PERSON",
+          branchId: selectedBranch?._id || selectedBranch?.id,
+          branchName: selectedBranch?.name,
+          doctorId: selectedDoctor?._id || selectedDoctor?.id,
+          doctorName: selectedDoctor?.name,
+          specialty: selectedSpecialty?.title,
+          appointmentDate,
+          preferredTimeSlot: selectedSlot?.label || "10:00 AM",
+          timeSlot: selectedSlot?.label || "10:00 AM",
+          healthIssueDescription: healthConcern.trim() || undefined,
         });
 
-        const data = await response.json().catch(() => null);
-
-        if (!response.ok) {
+        if (!data?.ok) {
           const errMsg =
-            data?.errors?.map((e: any) => `${e.field}: ${e.message}`).join("\n") ||
+            data?.errors?.map((errItem: any) => `${errItem.field}: ${errItem.message}`).join(" ") ||
             data?.message ||
-            "Booking failed. Please try again.";
-          alert(`Booking Error:\n${errMsg}`);
+            "Booking failed. Please verify your details and try again.";
+          setSubmitError(errMsg);
           return;
         }
         setIsSubmitted(true);
       }
     } catch (err) {
       console.error("Booking submission error:", err);
-      alert("Network error. Please check your connection and try again.");
+      setSubmitError("Network error. Please check your connection or call +91 96566 56736.");
     } finally {
       setIsSubmitting(false);
     }
@@ -1229,6 +1214,24 @@ function AppointmentWizardContent() {
                     </div>
                   )}
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginTop: "14px",
+                        padding: "12px 16px",
+                        borderRadius: "10px",
+                        background: "#fef2f2",
+                        border: "1px solid #fecaca",
+                        color: "#991b1b",
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="apt-action-bar space-between">
                     <button type="button" className="btn btn-outline btn-prev-step" onClick={handlePrevStep} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                       <ArrowLeft size={14} /> Back
@@ -1552,7 +1555,7 @@ function AppointmentWizardContent() {
                       <input
                         id="p-phone"
                         type="tel"
-                        placeholder="+91 94470 00000"
+                        placeholder="+91 96566 00000"
                         value={patientPhone}
                         onChange={(e) => setPatientPhone(e.target.value)}
                         className="apt-field-input"
@@ -1611,6 +1614,24 @@ function AppointmentWizardContent() {
                       />
                     </div>
                   </div>
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginTop: "14px",
+                        padding: "12px 16px",
+                        borderRadius: "10px",
+                        background: "#fef2f2",
+                        border: "1px solid #fecaca",
+                        color: "#991b1b",
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
 
                   <div className="apt-action-bar space-between">
                     <button type="button" className="btn btn-outline btn-prev-step" onClick={handlePrevStep} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>

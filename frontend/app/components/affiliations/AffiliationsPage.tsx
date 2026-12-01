@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Globe2, Microscope, Sprout, ArrowRight } from "lucide-react";
 import "./affiliations.css";
@@ -89,9 +90,11 @@ export function AffiliationsPage() {
               className="asotra-logo-container"
               title="Visit Dr. Asotra Official Website"
             >
-              <img
+              <Image
                 src="/images/asotra.jpg"
-                alt="Dr. Satish Asotra Logo"
+                alt="Dr. Satish Asotra — Asotra Healthcare Inc. Logo"
+                width={220}
+                height={140}
                 className="asotra-logo"
               />
             </a>
@@ -111,7 +114,7 @@ export function AffiliationsPage() {
                 </a>
               </h3>
 
-              <h4 className="asotra-card-subtitle">
+              <p className="asotra-card-subtitle">
                 <a
                   href="https://www.drasotra.com/"
                   target="_blank"
@@ -120,7 +123,7 @@ export function AffiliationsPage() {
                 >
                   Dr. Satish Asotra: Ayurvedic Practitioner- Beliefs and Passion
                 </a>
-              </h4>
+              </p>
 
               <p className="asotra-card-desc">
                 Dr. Satish Asotra has over 30 years of experience in the field of Healthcare and Medical Sciences. Trained as a Physiologist and Biochemist, Dr. Asotra been involved with the Western Medical and Pharmaceutical drug development fields where he trained medical students, conducted research on developing new treatments for various diseases and developed medicines.
@@ -136,7 +139,7 @@ export function AffiliationsPage() {
                   title="View Dr. Asotra Profile Document (PDF)"
                   style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                 >
-                  <span>Read More</span>
+                  <span>Dr. Asotra Clinical Profile (PDF)</span>
                   <ArrowRight size={14} strokeWidth={1.75} />
                 </a>
 

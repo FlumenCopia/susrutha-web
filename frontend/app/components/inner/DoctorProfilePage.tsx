@@ -115,7 +115,7 @@ export function DoctorProfilePage({ doctor }: DoctorProfilePageProps) {
     : [];
 
   return (
-    <main className="doctor-detail-page">
+    <div className="doctor-detail-page">
       {/* 1. Executive Doctor Hero Section (2-Column Grid) */}
       <section className="doctor-detail-hero">
         <div className="doctor-detail-shell">
@@ -343,6 +343,6 @@ export function DoctorProfilePage({ doctor }: DoctorProfilePageProps) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

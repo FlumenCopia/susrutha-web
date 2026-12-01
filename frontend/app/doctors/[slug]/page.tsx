@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "../../components/common/SiteShell";
+import { JsonLd } from "../../components/common/JsonLd";
 import { DoctorProfilePage } from "../../components/inner/DoctorProfilePage";
-import { getPublicDoctorBySlug, getPublicDoctors } from "../../services/api";
+import { getPublicDoctorBySlug } from "../../services/api";
+import { buildRouteMetadata } from "../../lib/seo";
 import { generatePhysicianSchema } from "../../utils/jsonLd";
 
 type DoctorDetailPageProps = {
@@ -16,38 +18,37 @@ export async function generateMetadata({ params }: DoctorDetailPageProps): Promi
   const doctor = await getPublicDoctorBySlug(slug);
 
   if (!doctor) {
-    return {
+    return buildRouteMetadata({
       title: "Doctor Profile | Susrutha Ayurveda",
-    };
+      description: "Consult senior Ayurvedic doctors in Kowdiar and Kattakada, Thiruvananthapuram.",
+      path: `/doctors/${slug}`,
+      noindex: true,
+    });
   }
 
-  const title = `${doctor.name} - ${doctor.designation || doctor.role || doctor.meta || "Ayurvedic Physician"} | Susrutha Ayurveda`;
+  const docName = doctor.name || doctor.title;
+  const title = `${docName} — ${doctor.designation || doctor.role || doctor.meta || "Ayurvedic Physician"} in Trivandrum | Susrutha Ayurveda`;
   const description =
     doctor.bio ||
     doctor.overview ||
     doctor.text ||
-    `Consult ${doctor.name} at Susrutha Ayurveda Hospital & Clinic in Thiruvananthapuram (Kowdiar & Kattakada). Specialized in classical Ayurveda and Panchakarma care.`;
+    `Consult ${docName} at Susrutha Ayurveda Hospital & Clinic in Kowdiar and Kattakada, Thiruvananthapuram, Kerala.`;
 
-  return {
+  return buildRouteMetadata({
     title,
-    description: description.slice(0, 160),
+    description,
+    path: `/doctors/${slug}`,
+    image: doctor.photoUrl || doctor.photo || doctor.image,
+    imageAlt: `${docName} — Ayurvedic Physician at Susrutha Ayurveda`,
     keywords: [
-      doctor.name,
-      `${doctor.name} trivandrum`,
+      docName,
+      `${docName} trivandrum`,
       "ayurvedic doctor kowdiar",
       "ayurvedic physician thiruvananthapuram",
+      "best ayurvedic doctor kerala",
       "susrutha ayurveda doctors",
     ],
-    alternates: {
-      canonical: `https://susruthaayurveda.com/doctors/${slug}`,
-    },
-    openGraph: {
-      title,
-      description: description.slice(0, 160),
-      url: `https://susruthaayurveda.com/doctors/${slug}`,
-      images: doctor.photoUrl || doctor.photo || doctor.image ? [doctor.photoUrl || doctor.photo || doctor.image] : undefined,
-    },
-  };
+  });
 }
 
 export default async function DoctorDetailPage({ params }: DoctorDetailPageProps) {
@@ -58,16 +59,11 @@ export default async function DoctorDetailPage({ params }: DoctorDetailPageProps
     notFound();
   }
 
-  const physicianSchema = generatePhysicianSchema(doctor);
+  const physicianSchema = generatePhysicianSchema(doctor, slug);
 
   return (
     <SiteShell>
-      {physicianSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianSchema) }}
-        />
-      )}
+      <JsonLd data={physicianSchema} />
       <DoctorProfilePage doctor={doctor} />
     </SiteShell>
   );

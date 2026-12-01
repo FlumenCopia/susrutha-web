@@ -67,9 +67,9 @@ export function DoctorsDepartmentGrid({
   return (
     <section className="doctors-dept-section">
       <div className="doctors-dept-head">
-        <h2 className="doctors-dept-title">Browse Doctors by Department</h2>
+        <h1 className="doctors-dept-title">Ayurvedic Doctors &amp; Specialists in Trivandrum &amp; Kowdiar</h1>
         <p className="doctors-dept-sub">
-          Select a clinical specialty to view dedicated Vaidyas and treatment consultants
+          Select a clinical specialty to consult experienced BAMS &amp; MD Ayurveda physicians across Kowdiar Clinic and Kattakada Hospital
         </p>
       </div>
 

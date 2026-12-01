@@ -86,14 +86,14 @@ export const footerLinks = [
       { label: "Book Appointment", href: "/appointment" },
       { label: "Package Enquiry", href: "/packages" },
       { label: "FAQ", href: "/faq" },
-      { label: "Feedback", href: "/feedback" },
+      { label: "Testimonials", href: "/testimonials" },
     ],
   },
   {
     title: "Branches",
     links: [
-      { label: "Kattakada", href: "/branches#kattakada" },
-      { label: "Kowdiar", href: "/branches#kowdiar" },
+      { label: "Kattakada Hospital", href: "/branches/kattakada" },
+      { label: "Kowdiar Clinic", href: "/branches/kowdiar" },
       { label: "Ayurveda Village", href: "/ayurveda-village" },
     ],
   },

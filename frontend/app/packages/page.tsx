@@ -1,33 +1,52 @@
 import type { Metadata } from "next";
 import { SiteShell } from "../components/common/SiteShell";
+import { JsonLd } from "../components/common/JsonLd";
 import { PackagesPage } from "../components/packages/PackagesPage";
+import { getPublicPackages } from "../services/api";
+import { buildRouteMetadata, SITE_URL } from "../lib/seo";
+import { generateWebPageSchema } from "../utils/jsonLd";
 
-export const metadata: Metadata = {
-  title: "Ayurvedic Treatment & Panchakarma Packages in Kerala | Susrutha Ayurveda",
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildRouteMetadata({
+  title: "Ayurvedic Treatment & Panchakarma Packages in Kerala | Susrutha Trivandrum",
   description:
-    "Choose from 7-day, 14-day, and 21-day authentic Kerala Ayurvedic packages: Rejuvenation, Spine & Joint Care, Stress Relief, Weight Management, and Postnatal Care in Trivandrum.",
+    "Explore 7-day, 14-day & 21-day residential and daycare Kerala Ayurvedic packages: Rejuvenation, Spine & Joint Care, Stress Relief & Postnatal Care in Thiruvananthapuram.",
+  path: "/packages",
+  image: "/images/about-purpose-still-life.webp",
+  imageAlt: "Panchakarma & Wellness Care Packages at Susrutha Ayurveda Kerala",
   keywords: [
     "ayurvedic packages kerala",
-    "panchakarma package cost trivandrum",
+    "panchakarma package trivandrum",
     "7 days ayurveda package kerala",
     "spine care package ayurveda",
     "panchakarma treatment packages india",
   ],
-  alternates: {
-    canonical: "https://susruthaayurveda.com/packages",
-  },
-  openGraph: {
-    title: "Ayurvedic Treatment & Panchakarma Packages in Kerala | Susrutha Ayurveda",
-    description:
-      "All-inclusive inpatient and daycare Panchakarma packages in Thiruvananthapuram. Consultation, treatments, medicines, and sattvic diet included.",
-    url: "https://susruthaayurveda.com/packages",
-  },
-};
+});
 
-export default function PackagesRoute() {
+export default async function PackagesRoute() {
+  const pkgRes = await getPublicPackages({ page: 1, limit: 6 }).catch(() => ({
+    items: [],
+    pagination: { hasMore: false },
+  }));
+  const initialPackages = Array.isArray(pkgRes) ? pkgRes : (pkgRes as any)?.items || [];
+  const hasMore = (pkgRes as any)?.pagination?.hasMore ?? false;
+
+  const schema = generateWebPageSchema({
+    type: "CollectionPage",
+    title: "Ayurvedic & Panchakarma Packages | Susrutha Ayurveda",
+    description: "Structured inpatient and outpatient Kerala Ayurveda care programmes.",
+    url: `${SITE_URL}/packages`,
+    breadcrumbs: [
+      { name: "Home", url: SITE_URL },
+      { name: "Packages", url: `${SITE_URL}/packages` },
+    ],
+  });
+
   return (
     <SiteShell>
-      <PackagesPage />
+      <JsonLd data={schema} />
+      <PackagesPage initialPackages={initialPackages} initialHasMore={hasMore} />
     </SiteShell>
   );
 }

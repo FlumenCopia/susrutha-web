@@ -150,7 +150,7 @@ export function InternationalPatientsPage() {
               <div className="international-direct-contact-list">
                 <div className="international-contact-row">
                   <InternationalPatientsIcon name="phone" />
-                  <span>+91 98460 56736</span>
+                  <a href="tel:+919656656736" style={{ color: "inherit", textDecoration: "none" }}>+91 96566 56736</a>
                 </div>
                 <div className="international-contact-row">
                   <InternationalPatientsIcon name="mail" />
