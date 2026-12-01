@@ -6,7 +6,7 @@ const blogAuthors = [
   {
     name: "Susrutha Clinical Team",
     role: "Senior BAMS & MD Ayurvedic Physicians",
-    image: "/images/kattakada-hero-landscape.webp",
+    image: "/images/doctors-ayurveda-mortar-hero.webp",
   },
 ];
 

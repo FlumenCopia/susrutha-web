@@ -208,7 +208,7 @@ function AppointmentWizardContent() {
             address: typeof b.address === "object" ? `${b.address.street}, ${b.address.city}` : (b.address || ""),
             phone: (Array.isArray(b.contact?.phone) && b.contact.phone[0]) ? b.contact.phone[0] : (b.phone || ""),
             timing: b.opdTimings || "09:00 AM - 07:00 PM",
-            image: getImageDisplayUrl(b.coverImage || "/images/kattakada-branch-hero.webp"),
+            image: getImageDisplayUrl(b.coverImage || "/images/ayurveda-hospital-garden.webp"),
             features: b.features || [],
           }));
           setBranches(mappedBranches);

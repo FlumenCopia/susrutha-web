@@ -27,7 +27,7 @@ function normalizeBranchItems(data: any[]) {
             : "Opposite Christian College, Kattakada, Thiruvananthapuram, Kerala - 695572"),
       hours: b.opdTimings || (isKowdiar ? "09:00 AM - 07:00 PM (Mon - Sun)" : "24x7 Inpatient Care | OPD: 09:00 AM - 07:00 PM"),
       phone: b.contact && b.contact.phone && b.contact.phone[0] ? b.contact.phone[0] : isKowdiar ? "+91 80754 33728" : "0471-2291027",
-      image: b.coverImage || b.image ? getImageDisplayUrl(b.coverImage || b.image) : isKowdiar ? "/images/opt_spine_joint.jpg" : "/images/banner_welcome.webp",
+      image: b.coverImage || b.image ? getImageDisplayUrl(b.coverImage || b.image) : isKowdiar ? "/images/opt_spine_joint.jpg" : "/images/ayurveda-hospital-garden.webp",
       icon: (isKowdiar ? "lotus" : "building") as BranchIconName,
       details: b.features && b.features.length > 0
         ? b.features.slice(0, 4)

@@ -104,9 +104,10 @@ export function buildRouteMetadata({
   const canonicalUrl = canonical || `${SITE_URL}${cleanPath}`;
   const ogImage = toAbsoluteUrl(image, DEFAULT_OG_IMAGE);
   const safeDescription = description.slice(0, 160);
+  const resolvedTitle: Metadata["title"] = /susrutha/i.test(title) ? { absolute: title } : title;
 
   return {
-    title,
+    title: resolvedTitle,
     description: safeDescription,
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
     alternates: {
