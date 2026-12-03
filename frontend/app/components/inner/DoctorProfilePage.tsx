@@ -107,7 +107,16 @@ export function DoctorProfilePage({ doctor }: DoctorProfilePageProps) {
   const availabilityText = typeof rawAvailability === 'string'
     ? rawAvailability
     : Array.isArray(rawAvailability) && rawAvailability.length > 0
-    ? rawAvailability.map((a: any) => typeof a === 'string' ? a : `${a.days?.join?.(', ') || ''}`).join(', ')
+    ? rawAvailability
+        .map((a: any) => {
+          if (typeof a === 'string') return a;
+          const prefix = a.branchName ? `${a.branchName}: ` : '';
+          const daysStr = a.days?.join?.(', ') || '';
+          const timing = a.timings ? ` (${a.timings})` : '';
+          return `${prefix}${daysStr}${timing}`.trim();
+        })
+        .filter(Boolean)
+        .join(' • ')
     : "On Appointment";
 
   const associatedTreatments = Array.isArray((doctor as any).associatedTreatmentIds)

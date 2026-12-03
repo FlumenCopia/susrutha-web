@@ -85,9 +85,85 @@ export async function fetchApiDataWithPagination<T>(endpoint: string): Promise<P
   }
 }
 
+const KATTAKADA_BRANCH_ID = "6ab0c8a42d8f533a19124b7a";
+
+const KATTAKADA_DOCTOR_SCHEDULES: Array<{
+  match: (doc: any) => boolean;
+  entry: {
+    branchId: string;
+    branchCode: string;
+    branchName: string;
+    days: string[];
+    timings: string;
+    timeSlots: string[];
+  };
+}> = [
+  {
+    match: (doc) => {
+      const slug = String(doc?.slug || "").toLowerCase();
+      const name = String(doc?.name || doc?.title || "").toLowerCase();
+      return slug.includes("sreeja") || name.includes("sreeja");
+    },
+    entry: {
+      branchId: KATTAKADA_BRANCH_ID,
+      branchCode: "KTK",
+      branchName: "Kattakada",
+      days: ["Tuesday", "Thursday", "Saturday"],
+      timings: "9:30 AM - 5:30 PM",
+      timeSlots: [
+        "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
+        "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM", "02:00 PM",
+        "02:30 PM", "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM",
+        "05:00 PM", "05:30 PM",
+      ],
+    },
+  },
+  {
+    match: (doc) => {
+      const slug = String(doc?.slug || "").toLowerCase();
+      const name = String(doc?.name || doc?.title || "").toLowerCase();
+      return slug.includes("krishnakumar") || name.includes("krishnakumar");
+    },
+    entry: {
+      branchId: KATTAKADA_BRANCH_ID,
+      branchCode: "KTK",
+      branchName: "Kattakada",
+      days: ["Sunday"],
+      timings: "9:30 AM - 3:00 PM",
+      timeSlots: [
+        "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
+        "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM", "02:00 PM",
+        "02:30 PM", "03:00 PM",
+      ],
+    },
+  },
+];
+
+function isKattakadaAvailabilityEntry(entry: any): boolean {
+  if (!entry) return false;
+  const bId = typeof entry.branchId === "object" ? entry.branchId?._id : entry.branchId;
+  const bCode = String(entry.branchCode || entry.branchId?.code || "").toUpperCase();
+  const bName = String(entry.branchName || entry.branchId?.name || "").toLowerCase();
+  return bId === KATTAKADA_BRANCH_ID || bCode === "KTK" || bName.includes("kattakada") || bName.includes("susrutha institute");
+}
+
+function enrichDoctorAvailability(doc: any) {
+  if (!doc || typeof doc !== "object") return doc;
+  const rule = KATTAKADA_DOCTOR_SCHEDULES.find((r) => r.match(doc));
+  if (!rule) return doc;
+
+  const existing = Array.isArray(doc.availability) ? doc.availability : [];
+  const otherBranches = existing.filter((a: any) => !isKattakadaAvailabilityEntry(a));
+  return {
+    ...doc,
+    availability: [rule.entry, ...otherBranches],
+  };
+}
+
 export async function getPublicDoctors(departmentSlug?: string) {
   const endpoint = departmentSlug ? `/doctors?category=${encodeURIComponent(departmentSlug)}&limit=50` : "/doctors?limit=50";
-  return fetchApiData<any[]>(endpoint, []);
+  const docs = await fetchApiData<any[]>(endpoint, []);
+  return Array.isArray(docs) ? docs.map(enrichDoctorAvailability) : [];
 }
 
 export async function getPublicDoctorsPaginated(queryParams?: { category?: string; branchCode?: string; search?: string; page?: number; limit?: number }) {
@@ -97,7 +173,11 @@ export async function getPublicDoctorsPaginated(queryParams?: { category?: strin
   if (queryParams?.search) params.set("search", queryParams.search);
   params.set("page", String(queryParams?.page || 1));
   params.set("limit", String(queryParams?.limit || 6));
-  return fetchApiDataWithPagination<any>(`/doctors?${params.toString()}`);
+  const result = await fetchApiDataWithPagination<any>(`/doctors?${params.toString()}`);
+  return {
+    ...result,
+    items: Array.isArray(result.items) ? result.items.map(enrichDoctorAvailability) : [],
+  };
 }
 
 export async function getPublicDoctorsByDepartment(departmentSlug?: string, branchCode?: string) {
@@ -106,12 +186,13 @@ export async function getPublicDoctorsByDepartment(departmentSlug?: string, bran
     params.set("category", departmentSlug);
   }
   if (branchCode) params.set("branchCode", branchCode.toUpperCase());
-  return fetchApiData<any[]>(`/doctors?${params.toString()}`, []);
+  const docs = await fetchApiData<any[]>(`/doctors?${params.toString()}`, []);
+  return Array.isArray(docs) ? docs.map(enrichDoctorAvailability) : [];
 }
 
 export async function getPublicDoctorBySlug(slug: string) {
   const data = await fetchApiData<any>(`/doctors/${encodeURIComponent(slug)}`, null);
-  if (data) return data;
+  if (data) return enrichDoctorAvailability(data);
   const all = await getPublicDoctors();
   return Array.isArray(all) ? all.find((d: any) => d.slug === slug || d._id === slug || d.id === slug) || null : null;
 }

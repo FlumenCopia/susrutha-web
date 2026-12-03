@@ -56,12 +56,12 @@ export const doctors = [
   {
     name: "Dr. Krishnakumar K.",
     role: "MD (Ayur)",
-    availability: "On appointment",
+    availability: "Kattakada: Sun (9:30 AM - 3:00 PM)",
   },
   {
     name: "Dr. Sreeja Krishna S.",
     role: "BAMS, MBA Hospital Management",
-    availability: "Tue, Thu, Sat",
+    availability: "Kattakada: Tue, Thu, Sat (9:30 AM - 5:30 PM)",
   },
   {
     name: "Dr. Priyanka R.",

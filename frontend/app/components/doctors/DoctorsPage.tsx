@@ -84,7 +84,17 @@ export function DoctorsPage() {
             branchIds: d.assignedBranchIds
               ? d.assignedBranchIds.map((b: any) => (typeof b === "string" ? b : b.code || b._id || "").toLowerCase())
               : ["kattakada"],
-            availableDays: d.availability ? d.availability.flatMap((a: any) => a.days || []) : [],
+            availableDays: Array.isArray(d.availability)
+              ? d.availability
+                  .map((a: any) => {
+                    if (typeof a === "string") return a;
+                    const prefix = a.branchName ? `${a.branchName}: ` : "";
+                    const daysStr = Array.isArray(a.days) ? a.days.join(", ") : "";
+                    const timing = a.timings ? ` (${a.timings})` : "";
+                    return `${prefix}${daysStr}${timing}`.trim();
+                  })
+                  .filter(Boolean)
+              : [],
             languages: d.languagesSpoken || ["English", "Malayalam"],
             consultationModes: ["in-person"] as ("in-person" | "video")[],
             focusAreas: d.specialties || [],

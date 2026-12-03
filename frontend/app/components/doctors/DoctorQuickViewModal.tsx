@@ -88,10 +88,10 @@ export function DoctorQuickViewModal({ doctor, onClose }: DoctorQuickViewModalPr
               ))}
             </div>
 
-            <div className="doctor-modal-section-title">Available Consultation Days</div>
+            <div className="doctor-modal-section-title">Available Consultation Days &amp; Timings</div>
             <p style={{ fontSize: 14, color: "#262725", fontWeight: 600, margin: "0 0 20px", display: "flex", alignItems: "center", gap: "6px" }}>
               <Calendar size={15} style={{ color: "#c88922" }} />
-              <span>{doctor.availableDays.join(", ")}</span>
+              <span>{doctor.availableDays.length > 0 ? doctor.availableDays.join(" • ") : "On Appointment"}</span>
             </p>
 
             <div className="doctor-modal-section-title">Languages Spoken</div>

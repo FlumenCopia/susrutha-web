@@ -53,18 +53,55 @@ const defaultTimeSlots = [
 const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function getDoctorWorkingDays(doc: any, branchId?: string): string[] {
+function findDoctorBranchAvailability(doc: any, branchOrId?: any): any | null {
+  if (!doc || !Array.isArray(doc.availability) || doc.availability.length === 0) return null;
+
+  if (!branchOrId) return doc.availability[0];
+
+  const targetId = typeof branchOrId === "object" ? (branchOrId._id || branchOrId.id || "") : String(branchOrId);
+  const targetCode = typeof branchOrId === "object" ? String(branchOrId.code || branchOrId.id || "").toUpperCase() : String(branchOrId).toUpperCase();
+  const targetName = typeof branchOrId === "object" ? String(branchOrId.name || "").toLowerCase() : String(branchOrId).toLowerCase();
+
+  const matched = doc.availability.find((a: any) => {
+    const aBranchId = typeof a.branchId === "object" ? (a.branchId?._id || "") : String(a.branchId || "");
+    const aCode = String(a.branchCode || (typeof a.branchId === "object" ? a.branchId?.code : "") || "").toUpperCase();
+    const aName = String(a.branchName || (typeof a.branchId === "object" ? a.branchId?.name : "") || "").toLowerCase();
+
+    if (targetId && aBranchId && String(aBranchId) === String(targetId)) return true;
+    if (targetCode && aCode && aCode === targetCode) return true;
+    if (
+      (targetCode === "KTK" || targetName.includes("kattakada") || targetName.includes("susrutha institute")) &&
+      (aCode === "KTK" || aName.includes("kattakada") || aName.includes("susrutha institute"))
+    ) {
+      return true;
+    }
+    if (
+      (targetCode === "KDR" || targetCode === "KWR" || targetName.includes("kowdiar")) &&
+      (aCode === "KDR" || aCode === "KWR" || aName.includes("kowdiar"))
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  return matched || null;
+}
+
+function getDoctorBranchTimings(doc: any, branchOrId?: any): string | null {
+  const entry = findDoctorBranchAvailability(doc, branchOrId);
+  return entry?.timings || null;
+}
+
+function getDoctorWorkingDays(doc: any, branchOrId?: any): string[] {
   if (!doc) return SHORT_DAYS;
 
   if (Array.isArray(doc.availability) && doc.availability.length > 0) {
-    const branchEntry = doc.availability.find(
-      (a: any) =>
-        a.branchId === branchId ||
-        (typeof a.branchId === "object" && a.branchId?._id === branchId)
-    ) || doc.availability[0];
-
+    const branchEntry = findDoctorBranchAvailability(doc, branchOrId);
     if (branchEntry && Array.isArray(branchEntry.days) && branchEntry.days.length > 0) {
       return branchEntry.days.map((d: string) => d.slice(0, 3));
+    }
+    if (branchOrId) {
+      return SHORT_DAYS;
     }
   }
 
@@ -81,11 +118,11 @@ function getDoctorWorkingDays(doc: any, branchId?: string): string[] {
   return SHORT_DAYS;
 }
 
-function checkDoctorAvailability(doc: any, dateStr: string, branchId?: string): boolean {
+function checkDoctorAvailability(doc: any, dateStr: string, branchOrId?: any): boolean {
   if (!dateStr || !doc) return true;
   const dateObj = new Date(dateStr + "T00:00:00");
   const dayName = SHORT_DAYS[dateObj.getDay()];
-  const workingDays = getDoctorWorkingDays(doc, branchId);
+  const workingDays = getDoctorWorkingDays(doc, branchOrId);
   return workingDays.some((w) => w.toLowerCase().startsWith(dayName.toLowerCase()));
 }
 
@@ -96,13 +133,13 @@ function formatDateToYYYYMMDD(d: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function findNextWorkingDate(doc: any, dateStr: string, branchId?: string): string {
+function findNextWorkingDate(doc: any, dateStr: string, branchOrId?: any): string {
   if (!dateStr) return formatDateToYYYYMMDD(new Date());
   let curr = new Date(dateStr + "T00:00:00");
   for (let i = 1; i <= 14; i++) {
     curr.setDate(curr.getDate() + 1);
     const dayName = SHORT_DAYS[curr.getDay()];
-    const workingDays = getDoctorWorkingDays(doc, branchId);
+    const workingDays = getDoctorWorkingDays(doc, branchOrId);
     if (workingDays.some((w) => w.toLowerCase().startsWith(dayName.toLowerCase()))) {
       return formatDateToYYYYMMDD(curr);
     }
@@ -110,21 +147,20 @@ function findNextWorkingDate(doc: any, dateStr: string, branchId?: string): stri
   return dateStr;
 }
 
-function getDoctorBranchTimeSlots(doc: any, branchId?: string): { id: string; label: string; period: string }[] {
-  if (!doc || !Array.isArray(doc.availability) || doc.availability.length === 0) return [];
-
-  const branchEntry =
-    doc.availability.find(
-      (a: any) =>
-        a.branchId === branchId ||
-        (typeof a.branchId === "object" && (a.branchId?._id === branchId || String(a.branchId?._id) === String(branchId)))
-    ) || doc.availability[0];
+function getDoctorBranchTimeSlots(doc: any, branchOrId?: any): { id: string; label: string; period: string }[] {
+  const branchEntry = findDoctorBranchAvailability(doc, branchOrId);
 
   if (!branchEntry || !Array.isArray(branchEntry.timeSlots) || branchEntry.timeSlots.length === 0) return [];
 
   return branchEntry.timeSlots.map((slot: string, idx: number) => {
     const upper = slot.toUpperCase();
-    const period = upper.includes("AM") ? "Morning" : upper.includes("PM") ? upper.includes("07") || upper.includes("08") ? "Evening" : "Afternoon" : "";
+    const hourMatch = upper.match(/^(\d{1,2})/);
+    const hour = hourMatch ? parseInt(hourMatch[1], 10) : 0;
+    const period = upper.includes("AM")
+      ? "Morning"
+      : upper.includes("PM")
+      ? (hour >= 4 && hour < 12 ? "Evening" : "Afternoon")
+      : "";
     return { id: `branch-slot-${idx}`, label: slot, period };
   });
 }
@@ -442,7 +478,7 @@ function AppointmentWizardContent() {
   );
 
   const selectedSlot = useMemo(() => {
-    const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch?._id || selectedBranch?.id);
+    const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch);
     if (branchSlots.length > 0) {
       const found = branchSlots.find((s) => s.id === selectedSlotId);
       return found || branchSlots[0];
@@ -451,7 +487,7 @@ function AppointmentWizardContent() {
   }, [selectedSlotId, selectedDoctor, selectedBranch]);
 
   const isDoctorAvailable = useMemo(
-    () => checkDoctorAvailability(selectedDoctor, appointmentDate, selectedBranch?._id || selectedBranch?.id),
+    () => checkDoctorAvailability(selectedDoctor, appointmentDate, selectedBranch),
     [selectedDoctor, appointmentDate, selectedBranch]
   );
 
@@ -462,12 +498,17 @@ function AppointmentWizardContent() {
   }, [appointmentDate]);
 
   const doctorWorkingDaysList = useMemo(
-    () => getDoctorWorkingDays(selectedDoctor, selectedBranch?._id || selectedBranch?.id),
+    () => getDoctorWorkingDays(selectedDoctor, selectedBranch),
+    [selectedDoctor, selectedBranch]
+  );
+
+  const doctorBranchTimings = useMemo(
+    () => getDoctorBranchTimings(selectedDoctor, selectedBranch),
     [selectedDoctor, selectedBranch]
   );
 
   const handleJumpToNextAvailableDate = () => {
-    const nextDate = findNextWorkingDate(selectedDoctor, appointmentDate, selectedBranch?._id || selectedBranch?.id);
+    const nextDate = findNextWorkingDate(selectedDoctor, appointmentDate, selectedBranch);
     setAppointmentDate(nextDate);
   };
 
@@ -1215,7 +1256,8 @@ function AppointmentWizardContent() {
                                     <span className="doc-card-qual">{doc.qualification}</span>
                                     <span className="doc-card-spec">{doc.specialty}</span>
                                     <span className="doc-card-days" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                                      <Calendar size={12} /> Days: {getDoctorWorkingDays(doc, selectedBranch?._id || selectedBranch?.id).join(", ")}
+                                      <Calendar size={12} /> Days: {getDoctorWorkingDays(doc, selectedBranch).join(", ")}
+                                      {getDoctorBranchTimings(doc, selectedBranch) ? ` (${getDoctorBranchTimings(doc, selectedBranch)})` : ""}
                                     </span>
                                   </div>
 
@@ -1402,7 +1444,8 @@ function AppointmentWizardContent() {
                             >
                               <Check size={16} color="#047857" style={{ flexShrink: 0 }} />
                               <span>
-                                {selectedDoctor?.name} is <strong style={{ color: "#047857" }}>AVAILABLE</strong> on {selectedDateDayName}s at {selectedBranch?.name}.
+                                {selectedDoctor?.name} is <strong style={{ color: "#047857" }}>AVAILABLE</strong> on {selectedDateDayName}s at {selectedBranch?.name}
+                                {doctorBranchTimings ? ` (${doctorBranchTimings})` : ""}.
                               </span>
                             </div>
                           ) : (
@@ -1425,7 +1468,11 @@ function AppointmentWizardContent() {
                                 </span>
                               </div>
                               <p style={{ margin: 0, fontSize: "12px", color: "#6b5a3e" }}>
-                                Working Days for this branch: <strong style={{ color: "#9a6528" }}>{doctorWorkingDaysList.join(", ")}</strong>
+                                Working Days for this branch:{" "}
+                                <strong style={{ color: "#9a6528" }}>
+                                  {doctorWorkingDaysList.join(", ")}
+                                  {doctorBranchTimings ? ` (${doctorBranchTimings})` : ""}
+                                </strong>
                               </p>
                               <div>
                                 <button
@@ -1462,7 +1509,7 @@ function AppointmentWizardContent() {
                     {bookingMode === "DOCTOR" ? (
                       <div className="form-group-luxury">
                         {(() => {
-                          const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch?._id || selectedBranch?.id);
+                          const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch);
                           const slotsToShow = branchSlots.length > 0 ? branchSlots : defaultTimeSlots;
                           return (
                             <>

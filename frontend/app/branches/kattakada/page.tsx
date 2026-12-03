@@ -141,8 +141,8 @@ export default function KattakadaBranchPage() {
                 <div style={{ marginTop: "2rem" }}>
                   <h4 style={{ fontSize: "1.1rem", marginBottom: "0.5rem", color: "#1b4332" }}>Consultant Physicians:</h4>
                   <ul style={{ listStyle: "disc", paddingLeft: "1.25rem", color: "#4a5568", lineHeight: "1.8" }}>
-                    <li><strong>Dr. Krishnakumar K., MD (Ayur)</strong> — Chief Physician (Spine & Kaya Chikitsa)</li>
-                    <li><strong>Dr. Sreeja Krishna S., BAMS</strong> — Senior Physician (General & Lifestyle)</li>
+                    <li><strong>Dr. Krishnakumar K., MD (Ayur)</strong> — Chief Physician (Spine & Kaya Chikitsa) · Sunday: 9:30 AM – 3:00 PM</li>
+                    <li><strong>Dr. Sreeja Krishna S., BAMS</strong> — Senior Physician (General & Lifestyle) · Tuesday, Thursday, Saturday: 9:30 AM – 5:30 PM</li>
                     <li><strong>Dr. Priyanka R., BAMS, MS (Ayur)</strong> — Ayurvedic Gynaecologist & Obstetrician</li>
                   </ul>
                 </div>
