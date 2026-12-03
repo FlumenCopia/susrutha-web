@@ -27,7 +27,7 @@ export function AppointmentBranchesSection() {
               : (main.address || "Opposite Christian College, Kattakada, Thiruvananthapuram, Kerala 695572"),
             timing: main.opdTimings || "24x7 Inpatient | OPD: Mon - Sat (8:00 AM - 7:00 PM)",
             phone: (main.contact?.phone?.[0]) || "0471-2291027",
-            image: (main.coverImage || main.image) ? getImageDisplayUrl(main.coverImage || main.image) : "/images/kattakada-hero-landscape.webp",
+            image: (main.coverImage || main.image) ? getImageDisplayUrl(main.coverImage || main.image) : "/images/ayurveda-hospital-garden.webp",
             features: main.features?.length ? main.features.slice(0, 3) : ["40 Inpatient Beds", "Panchakarma Suites", "Research Unit"],
           });
         }

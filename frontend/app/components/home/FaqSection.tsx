@@ -128,7 +128,7 @@ export function FaqSection() {
           <div>
             <h3>Speak with our experts</h3>
             <p>
-              <a href="tel:+919447003191">+91 94470 03191</a>
+              <a href="tel:+919656656736">+91 96566 56736</a>
               <span>|</span>
               <a href="mailto:susruthaayurveda@gmail.com">susruthaayurveda@gmail.com</a>
             </p>

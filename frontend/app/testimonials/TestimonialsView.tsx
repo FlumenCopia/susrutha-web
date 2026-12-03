@@ -17,38 +17,45 @@ export interface TestimonialItem {
   isFeatured?: boolean;
 }
 
-export function TestimonialsView() {
-  const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
+function normalizeTestimonialsList(data: any[]): TestimonialItem[] {
+  return data.map((item: any) => {
+    const rawPhoto = item.patientPhoto || item.image || "";
+    const rawVideo = item.videoUrl || "";
+    const isPhotoActuallyVideo = isVideoFile(rawPhoto);
+    const actualVideo = rawVideo || (isPhotoActuallyVideo ? rawPhoto : undefined);
+    const actualPhoto = isPhotoActuallyVideo ? undefined : rawPhoto ? getImageDisplayUrl(rawPhoto) : undefined;
+
+    return {
+      id: item._id || item.id || String(Math.random()),
+      patientName: item.patientName || item.name || "Verified Patient",
+      patientLocation: item.patientLocation || item.place || "Kerala, India",
+      treatmentReceived: (item.treatmentReceived || item.treatment || "").trim(),
+      rating: typeof item.rating === "number" ? item.rating : 5,
+      reviewText: item.reviewText || item.copy || item.message || "",
+      patientPhoto: actualPhoto,
+      videoUrl: actualVideo ? (actualVideo.startsWith("http") ? actualVideo : getImageDisplayUrl(actualVideo)) : undefined,
+      isFeatured: Boolean(item.isFeatured),
+    };
+  });
+}
+
+export function TestimonialsView({ initialTestimonials }: { initialTestimonials?: any[] } = {}) {
+  const hasSsr = Array.isArray(initialTestimonials) && initialTestimonials.length > 0;
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() =>
+    hasSsr ? normalizeTestimonialsList(initialTestimonials!) : []
+  );
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
   const [modalVideoUrl, setModalVideoUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(!hasSsr);
 
   useEffect(() => {
+    if (hasSsr) return;
     async function loadTestimonials() {
       try {
         setLoading(true);
         const data = await getPublicTestimonials();
         if (Array.isArray(data) && data.length > 0) {
-          const mapped: TestimonialItem[] = data.map((item: any) => {
-            const rawPhoto = item.patientPhoto || item.image || '';
-            const rawVideo = item.videoUrl || '';
-            const isPhotoActuallyVideo = isVideoFile(rawPhoto);
-            const actualVideo = rawVideo || (isPhotoActuallyVideo ? rawPhoto : undefined);
-            const actualPhoto = isPhotoActuallyVideo ? undefined : (rawPhoto ? getImageDisplayUrl(rawPhoto) : undefined);
-
-            return {
-              id: item._id || item.id || String(Math.random()),
-              patientName: item.patientName || item.name || "Verified Patient",
-              patientLocation: item.patientLocation || item.place || "Kerala, India",
-              treatmentReceived: (item.treatmentReceived || item.treatment || "").trim(),
-              rating: typeof item.rating === "number" ? item.rating : 5,
-              reviewText: item.reviewText || item.copy || item.message || "",
-              patientPhoto: actualPhoto,
-              videoUrl: actualVideo ? (actualVideo.startsWith('http') ? actualVideo : getImageDisplayUrl(actualVideo)) : undefined,
-              isFeatured: Boolean(item.isFeatured),
-            };
-          });
-          setTestimonials(mapped);
+          setTestimonials(normalizeTestimonialsList(data));
         }
       } catch (err) {
         console.error("Failed to fetch live testimonials:", err);
@@ -58,7 +65,7 @@ export function TestimonialsView() {
     }
 
     loadTestimonials();
-  }, []);
+  }, [hasSsr]);
 
   // Top video story for the featured spotlight
   const videoSpotlight = useMemo(() => {

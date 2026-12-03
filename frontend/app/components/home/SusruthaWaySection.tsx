@@ -27,7 +27,7 @@ export function SusruthaWaySection() {
       type: "text",
       title: "MASSAGE OPTIONS",
       desc: "Relax in comfort with our skilled team for your total wellness needs.",
-      linkText: "LEARN MORE",
+      linkText: "EXPLORE THERAPIES",
       href: "/treatments",
     },
     {
@@ -39,8 +39,8 @@ export function SusruthaWaySection() {
       type: "text",
       title: "WELLNESS ESSENTIALS",
       desc: "Calming treatments inspired by nature, designed to relax the body.",
-      linkText: "LEARN MORE",
-      href: "/services",
+      linkText: "VIEW CLINICAL CARE",
+      href: "/treatments",
     },
     {
       type: "image",
@@ -57,7 +57,7 @@ export function SusruthaWaySection() {
       type: "text",
       title: "EXPERT HOLISTIC FACIALS",
       desc: "Glow with a custom facial using natural care and gentle touch.",
-      linkText: "LEARN MORE",
+      linkText: "EXPLORE SKIN CARE",
       href: "/treatments",
     },
     {
@@ -69,7 +69,7 @@ export function SusruthaWaySection() {
       type: "text",
       title: "WELLNESS PROGRAM PLANS",
       desc: "Enjoy tailored wellness plans for your body and spirit goals.",
-      linkText: "LEARN MORE",
+      linkText: "VIEW CARE PACKAGES",
       href: "/packages",
     },
   ];

@@ -107,7 +107,7 @@ export function Navbar() {
     <header className="site-header">
       <nav className="navbar" aria-label="Main navigation">
         <Link className="brand" href="/" aria-label="Susrutha Ayurveda home">
-          <img src="/images/logo.webp" alt="Susrutha Ayurveda logo" />
+          <Image src="/images/logo.webp" alt="Susrutha Ayurveda logo" width={180} height={56} priority style={{ width: "auto", height: "44px", objectFit: "contain" }} />
         </Link>
 
         <div className="nav-links">

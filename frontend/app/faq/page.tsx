@@ -1,64 +1,73 @@
 import type { Metadata } from "next";
 import { SiteShell } from "../components/common/SiteShell";
+import { JsonLd } from "../components/common/JsonLd";
 import { InnerPage } from "../components/inner/InnerPage";
 import { basePages } from "../data/architecture";
 import { getPublicFAQs } from "../services/api";
-import { generateFAQPageSchema } from "../utils/jsonLd";
+import { buildRouteMetadata, SITE_URL } from "../lib/seo";
+import { generateFAQPageSchema, generateWebPageSchema } from "../utils/jsonLd";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ) | Susrutha Ayurveda Hospital & Clinic",
+export const metadata: Metadata = buildRouteMetadata({
+  title: "Frequently Asked Questions (FAQ) | Susrutha Ayurveda Trivandrum & Kowdiar",
   description:
-    "Find answers about Ayurvedic consultation, Panchakarma duration, treatment costs, insurance coverage, Kowdiar OPD timings, and inpatient facilities at Susrutha Ayurveda.",
+    "Find clear answers about Ayurvedic doctor consultations, Panchakarma treatment duration, Kowdiar OPD clinic timings, Kattakada inpatient stays & appointment booking.",
+  path: "/faq",
+  image: "/images/faq-ayurveda-still-life.webp",
+  imageAlt: "Susrutha Ayurveda Frequently Asked Questions",
   keywords: [
     "ayurveda faq trivandrum",
-    "panchakarma cost questions",
-    "susrutha opd timings kowdiar",
-    "ayurvedic medical insurance coverage",
+    "panchakarma questions kerala",
+    "susrutha kowdiar opd timings",
+    "ayurvedic hospital inpatient guide",
   ],
-  alternates: {
-    canonical: "https://susruthaayurveda.com/faq",
-  },
-  openGraph: {
-    title: "Frequently Asked Questions (FAQ) | Susrutha Ayurveda Hospital & Clinic",
-    description:
-      "Clear answers to common questions about treatments, admissions, doctor appointments, and therapies at Susrutha Ayurveda.",
-    url: "https://susruthaayurveda.com/faq",
-  },
-};
+});
 
 export default async function FaqPage() {
   const faqs = await getPublicFAQs();
-  const faqSchema = generateFAQPageSchema(faqs);
+  const webSchema = generateWebPageSchema({
+    type: "MedicalWebPage",
+    title: "Frequently Asked Questions | Susrutha Ayurveda",
+    description: "Patient guidance and clinical FAQs for Susrutha Ayurveda Hospital and Kowdiar Clinic.",
+    url: `${SITE_URL}/faq`,
+    breadcrumbs: [
+      { name: "Home", url: SITE_URL },
+      { name: "FAQ", url: `${SITE_URL}/faq` },
+    ],
+  });
 
-  const pageContent = Array.isArray(faqs) && faqs.length > 0
-    ? {
-        ...basePages.faq,
-        sections: basePages.faq.sections.map((sec: any) => {
-          if (sec.type === "faq") {
-            return {
-              ...sec,
-              items: faqs.map((f: any) => ({
-                question: f.question || f.q,
-                answer: f.answer || f.a,
-                category: f.category || "General",
-              })),
-            };
-          }
-          return sec;
-        }),
-      }
-    : basePages.faq;
+  const pageContent =
+    Array.isArray(faqs) && faqs.length > 0
+      ? {
+          ...basePages.faq,
+          sections: basePages.faq.sections.map((sec: any) => {
+            if (sec.type === "faq") {
+              return {
+                ...sec,
+                items: faqs.map((f: any) => ({
+                  question: f.question || f.q,
+                  answer: f.answer || f.a,
+                  category: f.category || "General",
+                })),
+              };
+            }
+            return sec;
+          }),
+        }
+      : basePages.faq;
+
+  // Emit FAQPage schema strictly matching questions rendered on page
+  const renderedFaqs =
+    Array.isArray(faqs) && faqs.length > 0
+      ? faqs
+      : basePages.faq.highlights.map((h) => ({ question: h.title, answer: h.text }));
+  const faqSchema = generateFAQPageSchema(renderedFaqs);
 
   return (
     <SiteShell>
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
+      <JsonLd data={webSchema} />
+      <JsonLd data={faqSchema} />
       <InnerPage content={pageContent} />
     </SiteShell>
   );

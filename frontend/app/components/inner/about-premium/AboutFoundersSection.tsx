@@ -62,7 +62,9 @@ export function AboutFoundersSection() {
             return {
               name: d.name,
               role: d.designation || d.title || "Senior Ayurvedic Physician",
-              copy: `${d.experienceYears || 15}+ years of experience in ${d.specialties?.[0] || 'Panchakarma & Ayurveda care'}.`,
+              copy: d.experienceYears
+                ? `${d.experienceYears}+ years of experience in ${d.specialties?.[0] || "Panchakarma & Ayurveda care"}.`
+                : `Specialized clinical care in ${d.specialties?.[0] || "Panchakarma & Ayurveda"}.`,
               image: img,
               href: `/doctors/${d.slug}`,
               isBackendData: true,
@@ -83,13 +85,13 @@ export function AboutFoundersSection() {
     loadBackendLeaders();
   }, []);
 
-  // Autoplay functionality - moves cards automatically every 4 seconds
+  // Autoplay functionality - moves cards automatically every 4.5 seconds
   useEffect(() => {
     if (leaders.length <= 1 || isPaused) return;
 
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % leaders.length);
-    }, 1500);
+    }, 4500);
 
     return () => clearInterval(timer);
   }, [leaders.length, isPaused]);

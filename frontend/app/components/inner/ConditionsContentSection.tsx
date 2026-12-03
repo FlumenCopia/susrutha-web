@@ -53,11 +53,32 @@ function LeafMark() {
   );
 }
 
-export function ConditionsContentSection() {
-  const [conditionsList, setConditionsList] = useState<any[]>([]);
+function mapConditionCardItem(c: any) {
+  return {
+    title: c.name || c.title,
+    text: c.shortDescription || c.description || c.summary || c.text || "Physician-guided Ayurvedic care and recovery.",
+    href: `/conditions/${c.slug || c._id || c.id}`,
+    category: c.category || "",
+    image: resolveConditionImage(c),
+  };
+}
+
+type ConditionsContentSectionProps = {
+  initialConditions?: any[];
+  initialHasMore?: boolean;
+};
+
+export function ConditionsContentSection({
+  initialConditions,
+  initialHasMore,
+}: ConditionsContentSectionProps = {}) {
+  const hasSsr = Array.isArray(initialConditions) && initialConditions.length > 0;
+  const [conditionsList, setConditionsList] = useState<any[]>(() =>
+    hasSsr ? initialConditions!.map(mapConditionCardItem) : []
+  );
   const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [hasMore, setHasMore] = useState<boolean>(hasSsr ? Boolean(initialHasMore) : true);
+  const [loading, setLoading] = useState<boolean>(!hasSsr);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const fetchConditionsBatch = async (targetPage: number, append: boolean = false) => {
@@ -69,13 +90,7 @@ export function ConditionsContentSection() {
       const rawData = Array.isArray(res) ? res : res.items || [];
       const pagination = (res as any).pagination || {};
 
-      const normalized = rawData.map((c: any) => ({
-        title: c.name || c.title,
-        text: c.shortDescription || c.description || c.summary || c.text || "Physician-guided Ayurvedic care and recovery.",
-        href: `/conditions/${c.slug || c._id || c.id}`,
-        category: c.category || "",
-        image: resolveConditionImage(c),
-      }));
+      const normalized = rawData.map(mapConditionCardItem);
 
       if (append) {
         setConditionsList((prev) => [...prev, ...normalized]);
@@ -83,7 +98,7 @@ export function ConditionsContentSection() {
         setConditionsList(normalized);
       }
 
-      setHasMore(pagination.hasMore ?? (normalized.length === PAGE_SIZE));
+      setHasMore(pagination.hasMore ?? normalized.length === PAGE_SIZE);
     } catch (err) {
       console.error("Failed to load backend conditions:", err);
     } finally {
@@ -93,8 +108,9 @@ export function ConditionsContentSection() {
   };
 
   useEffect(() => {
+    if (hasSsr) return;
     fetchConditionsBatch(1, false);
-  }, []);
+  }, [hasSsr]);
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;

@@ -41,9 +41,12 @@ export type PaginatedResult<T> = {
 
 async function fetchApiData<T>(endpoint: string, defaultVal: T = [] as any): Promise<T> {
   try {
-    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-      cache: "no-store",
-    });
+    const fetchOpts: RequestInit =
+      typeof window === "undefined"
+        ? ({ next: { revalidate: 120 } } as RequestInit)
+        : { cache: "no-store" };
+
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, fetchOpts);
     if (!res.ok) {
       return defaultVal;
     }
@@ -61,7 +64,12 @@ async function fetchApiData<T>(endpoint: string, defaultVal: T = [] as any): Pro
 export async function fetchApiDataWithPagination<T>(endpoint: string): Promise<PaginatedResult<T>> {
   const defaultMeta = { total: 0, page: 1, limit: 8, totalPages: 1, hasMore: false };
   try {
-    const res = await fetch(`${API_BASE_URL}${endpoint}`, { cache: "no-store" });
+    const fetchOpts: RequestInit =
+      typeof window === "undefined"
+        ? ({ next: { revalidate: 120 } } as RequestInit)
+        : { cache: "no-store" };
+
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, fetchOpts);
     if (!res.ok) return { items: [], pagination: defaultMeta };
     const json = await res.json();
     if (json.success && json.data !== undefined) {
@@ -330,11 +338,35 @@ export async function getPublicSettings() {
   return fetchApiData<Record<string, any>>("/settings", {});
 }
 
-export async function submitContactEnquiry(payload: { name: string; phone: string; email?: string; subject?: string; message?: string; branchId?: string; leadType?: string; preferredDate?: string }) {
+export async function submitContactEnquiry(payload: {
+  name: string;
+  phone: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+  branchId?: string;
+  leadType?: string;
+  packageId?: string;
+  treatmentId?: string;
+  doctorId?: string;
+  preferredDate?: string;
+  preferredTimeSlot?: string;
+}) {
   const res = await fetch(`${API_BASE_URL}/contact`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  return res.json();
+  const data = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, ...(data || {}) };
+}
+
+export async function submitAppointmentBooking(payload: Record<string, any>) {
+  const res = await fetch(`${API_BASE_URL}/appointment`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, ...(data || {}) };
 }

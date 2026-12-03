@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import "./hero-banner.css";
@@ -15,12 +16,13 @@ interface HeroBannerProps {
 
 export function HeroBanner({
   giantTitle = "Susrutha Ayurveda",
-  subtitle = "Authentic Kerala Ayurveda Hospital & Panchakarma Clinic in Thiruvananthapuram (Kowdiar & Kattakada). Specialized care for spine, joint disorders, and stroke rehabilitation by MD physicians.",
+  subtitle = "Authentic Kerala Ayurveda Hospital & Panchakarma Clinic in Kowdiar and Kattakada, Thiruvananthapuram. Physician-led Panchakarma, spine & disc bulge care, joint therapy, and stroke rehabilitation.",
   buttonText = "BOOK AN APPOINTMENT",
   buttonLink = "/appointment",
   imageSrc = "/images/hero-courtyard-ayurveda-v2.webp",
   videoSrc = "/bannervideo.mp4",
 }: HeroBannerProps) {
+  const [fallbackImg, setFallbackImg] = useState(imageSrc);
   const [videoError, setVideoError] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -34,8 +36,8 @@ export function HeroBanner({
         .then(() => {
           setVideoPlaying(true);
         })
-        .catch((err) => {
-          console.warn("Autoplay prevented or video playback error:", err);
+        .catch(() => {
+          // Poster fallback remains visible if autoplay is blocked
         });
     }
   }, []);
@@ -45,14 +47,15 @@ export function HeroBanner({
       <div className="ayora-hero-card">
         {/* Background Media */}
         <div className="ayora-hero-media">
-          <img
-            src={imageSrc}
-            alt="Susrutha Ayurveda Hospital"
+          <Image
+            src={fallbackImg}
+            alt="Susrutha Ayurveda Hospital & Panchakarma Clinic in Kowdiar and Kattakada, Thiruvananthapuram"
+            fill
+            priority
+            sizes="100vw"
             className={`ayora-hero-img ${videoPlaying ? "fade-out" : "active"}`}
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src =
-                "/images/about-susrutha-wellness.webp";
-            }}
+            style={{ objectFit: "cover" }}
+            onError={() => setFallbackImg("/images/about-susrutha-wellness.webp")}
           />
           {videoSrc && !videoError && (
             <video
@@ -63,8 +66,8 @@ export function HeroBanner({
               loop
               muted
               playsInline
-              preload="auto"
-              poster={imageSrc}
+              preload="none"
+              poster={fallbackImg}
               onPlay={() => setVideoPlaying(true)}
               onLoadedData={() => {
                 setVideoPlaying(true);
@@ -89,7 +92,13 @@ export function HeroBanner({
 
           {/* Bottom Giant Serif Title */}
           <div className="ayora-hero-title-box">
-            <h1 className="ayora-hero-giant-title">{giantTitle}</h1>
+            <h1 className="ayora-hero-giant-title">
+              {giantTitle}
+              <span className="sr-only">
+                {" "}
+                &mdash; Best Ayurvedic Hospital &amp; Panchakarma Clinic in Kowdiar, Thiruvananthapuram, Kerala
+              </span>
+            </h1>
           </div>
         </div>
       </div>

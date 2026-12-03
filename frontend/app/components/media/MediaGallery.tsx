@@ -91,7 +91,7 @@ export function MediaGallery() {
                   data-size={index % 4 === 0 ? "large" : index % 3 === 0 ? "wide" : "standard"}
                   key={`${item.title}-${index}`}
                 >
-                  <Image src={item.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" />
+                  <Image src={item.image} alt={`${item.title} — Susrutha Ayurveda gallery`} fill sizes="(max-width: 760px) 100vw, 33vw" />
                   <div>
                     <span>{item.type}</span>
                     <h3>{item.title}</h3>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "../../components/common/SiteShell";
+import { JsonLd } from "../../components/common/JsonLd";
 import { ConditionDetailBanner } from "../../components/inner/ConditionDetailBanner";
 import { ConditionDetailCareSection } from "../../components/inner/ConditionDetailCareSection";
-import { getPublicConditionBySlug, getPublicConditions } from "../../services/api";
+import { getPublicConditionBySlug } from "../../services/api";
+import { buildRouteMetadata } from "../../lib/seo";
 import { generateMedicalConditionSchema } from "../../utils/jsonLd";
 
 type ConditionDetailPageProps = {
@@ -17,37 +19,35 @@ export async function generateMetadata({ params }: ConditionDetailPageProps): Pr
   const condition = await getPublicConditionBySlug(slug);
 
   if (!condition) {
-    return {
+    return buildRouteMetadata({
       title: "Health Condition | Susrutha Ayurveda",
-    };
+      description: "Ayurvedic health condition treatment details at Susrutha Ayurveda in Thiruvananthapuram.",
+      path: `/conditions/${slug}`,
+      noindex: true,
+    });
   }
 
-  const title = `Ayurvedic Treatment for ${condition.title || "Condition"} in Trivandrum, Kerala | Susrutha Ayurveda`;
+  const title = `Ayurvedic Treatment for ${condition.title || "Condition"} in Trivandrum & Kowdiar | Susrutha Kerala`;
   const description =
     condition.shortDescription ||
     condition.overview ||
     condition.text ||
-    `Clinical Ayurvedic management and Panchakarma protocols for ${condition.title} at Susrutha Ayurveda Hospital & Clinic (Kowdiar & Kattakada, Thiruvananthapuram).`;
+    `Clinical Ayurvedic management and Panchakarma care for ${condition.title} at Susrutha Ayurveda Hospital & Clinic in Kowdiar and Kattakada, Thiruvananthapuram.`;
 
-  return {
+  return buildRouteMetadata({
     title,
-    description: description.slice(0, 160),
+    description,
+    path: `/conditions/${slug}`,
+    image: condition.coverImage || condition.image,
+    imageAlt: `Ayurvedic treatment for ${condition.title} at Susrutha Ayurveda`,
     keywords: [
       `${condition.title} ayurvedic treatment`,
+      `${condition.title} kowdiar`,
       `${condition.title} trivandrum`,
       `${condition.title} kerala`,
       "susrutha ayurveda",
     ],
-    alternates: {
-      canonical: `https://susruthaayurveda.com/conditions/${slug}`,
-    },
-    openGraph: {
-      title,
-      description: description.slice(0, 160),
-      url: `https://susruthaayurveda.com/conditions/${slug}`,
-      images: condition.image || condition.coverImage ? [condition.image || condition.coverImage] : undefined,
-    },
-  };
+  });
 }
 
 export default async function ConditionDetailPage({ params }: ConditionDetailPageProps) {
@@ -58,16 +58,11 @@ export default async function ConditionDetailPage({ params }: ConditionDetailPag
     notFound();
   }
 
-  const conditionSchema = generateMedicalConditionSchema(condition);
+  const conditionSchema = generateMedicalConditionSchema(condition, slug);
 
   return (
     <SiteShell>
-      {conditionSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(conditionSchema) }}
-        />
-      )}
+      <JsonLd data={conditionSchema} />
       <div className="condition-detail-page">
         <ConditionDetailBanner condition={condition} />
         <ConditionDetailCareSection condition={condition} />

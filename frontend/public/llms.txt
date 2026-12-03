@@ -1,39 +1,55 @@
 # Susrutha Institute of Ayurvedic Sciences & Panchakarma Hospital
 
-> Premier authentic Kerala Ayurveda hospital, clinical research center, and city outpatient clinic located in Thiruvananthapuram (Trivandrum), Kerala, India.
+> Authentic Kerala Ayurveda 40-bed inpatient hospital (Kattakada) and executive city outpatient Panchakarma clinic (Kowdiar) serving Thiruvananthapuram (Trivandrum), Kerala, and global wellness seekers.
 
-## Institutional Overview
-- **Founded By:** Late Prof. Dr. Krishnankutty Nair (Former Superintendent & Head of Department of Panchakarma, Government Ayurveda College, Thiruvananthapuram).
-- **Core Facilities:** 
-  1. **Main Hospital & Inpatient Campus (Kattakada):** 40-bed NABH-standard inpatient hospital, specialized Panchakarma suites, intensive stroke/neuro rehabilitation wing, pharmacy, and herbal gardens located opposite Christian College, Kattakada, Thiruvananthapuram, Kerala 695572.
-  2. **Executive Outpatient Clinic & Panchakarma Daycare (Kowdiar):** Prime city center clinic located at Ground Floor, Urbon Heights, Opposite Income Tax Office, Pipelane Road, Kowdiar, Thiruvananthapuram, Kerala 695003. Offers specialist consultations, Nadi Pariksha, daycare therapies (Abhyangam, Shirodhara, Kizhi), and medicine dispensary.
-  3. **Ayurveda Village:** Residential rejuvenation and lifestyle retreat for long-term recovery and international patients.
-- **Official Website:** https://susruthaayurveda.com
-- **Phone:** +91 96566 56736 (General / Kattakada), +91 80754 33728 (Kowdiar Clinic)
+## Core Facilities & Official NAP (Name, Address, Phone)
+- **Main Inpatient Hospital (Kattakada):** Susrutha Institute of Ayurvedic Sciences & Panchakarma Hospital, Opposite Christian College, Kattakada-Killi Main Road, Kattakada, Thiruvananthapuram, Kerala 695572.
+  - Phone: 0471-2291027 | Mobile / Helpline: +91 96566 56736
+  - Care: 24x7 Inpatient Admissions (40 Beds), OPD: 09:00 AM - 07:00 PM daily
+  - Canonical Page: https://susruthaayurveda.com/branches/kattakada
+- **Executive Outpatient Clinic (Kowdiar):** Susrutha Ayurvedic Clinic & Daycare Panchakarma Centre, Ground Floor, Urban Heights, Opposite Income Tax Office, Pipelane Road, Kowdiar, Thiruvananthapuram, Kerala 695003.
+  - Phone: +91 80754 33728
+  - Hours: 09:00 AM - 07:00 PM (Monday - Sunday)
+  - Canonical Page: https://susruthaayurveda.com/branches/kowdiar
+- **Ayurveda Village (Gramam):** Residential nature-integrated Ayurvedic rejuvenation retreat near Thiruvananthapuram, Kerala (~20 km from TRV International Airport).
+  - Canonical Page: https://susruthaayurveda.com/ayurveda-village
 - **Email:** susruthaayurveda@gmail.com
+- **Official Website:** https://susruthaayurveda.com
 
-## Senior Clinical Faculty
-- **Dr. Krishnakumar K., MD (Ayur):** Chief Consultant Physician specializing in Kayachikitsa (General Medicine), chronic spine disorders, arthritis, and Panchakarma protocols.
-- **Dr. Sreeja Krishna S., BAMS, MBA (Hospital Management):** Senior Consultant Physician with extensive expertise in lifestyle disorders, metabolic management, and preventative healthcare.
-- **Dr. Priyanka R., BAMS, MS (Ayur):** Consultant Ayurvedic Gynaecologist & Obstetrician specializing in women's health, PCOD/PCOS, fertility (Garbhadhana Sanskar), and postnatal confinement care (Prasava Raksha).
+## Geographic Service Hierarchy
+1. **Priority 1 (Kowdiar & Nearby Trivandrum Localities):** Kowdiar, Kuravankonam, Ambalamukku, Peroorkada, Vazhuthacaud, Sasthamangalam, Vellayambalam, Pattom, Kesavadasapuram, Maruthankuzhy, Ulloor, Kumarapuram, Medical College area, Kazhakootam, Technopark, Kovalam, Neyyattinkara, Nedumangad, Attingal, Varkala.
+2. **Priority 2:** Thiruvananthapuram / Trivandrum City & District.
+3. **Priority 3:** Kerala State.
+4. **Priority 4:** Domestic Indian & International Medical Wellness Seekers.
 
-## Core Clinical Specialities & Treatments
-1. **Classical Panchakarma:** Authentic five-fold bio-cleansing therapies including Vamana, Virechana, Basti (Kashaya & Sneha), Nasya, and Raktamokshana.
-2. **Spine, Neck & Joint Care:** Non-surgical Ayurvedic management of lumbar disc herniation (slip disc), sciatica, cervical spondylosis, osteoarthritis, and ankylosing spondylitis.
-3. **Stroke & Neurological Rehabilitation:** Intensive clinical neuro-rehabilitation protocols for post-stroke hemiplegia, facial palsy (Bell's palsy), neuropathy, and motor recovery.
-4. **Ayurvedic Gynaecology & Fertility:** Holistic therapies for irregular cycles, PCOD/PCOS, uterine fibroids, preconception cleansing, and postpartum rejuvenation.
-5. **International Patient Care:** Full medical concierge including visa assistance letters, airport pickup from Trivandrum International Airport (TRV, 20 mins from Kowdiar), curated dietary management, and English-speaking care coordinators.
+## Heritage & Senior Physicians
+- **Founded By:** Late Prof. Dr. Krishnankutty Nair (Former Superintendent & Head of Department of Panchakarma, Government Ayurveda College, Thiruvananthapuram).
+- **Senior Consulting Physicians:**
+  - **Dr. Krishnakumar K., MD (Ayur):** Chief Physician specializing in Kayachikitsa, spine & disc disorders, rheumatology, and Panchakarma protocols.
+  - **Dr. Sreeja Krishna S., BAMS:** Senior Consultant Physician specializing in general Ayurvedic medicine, Panchakarma, skin care, and lifestyle disorders.
+  - **Dr. Priyanka R., BAMS, MS (Ayur):** Ayurvedic Gynaecologist & Obstetrician specializing in women's health, PCOD/PCOS, fertility care, and postnatal recovery.
 
-## Canonical Website Structure
+## Core Clinical Specialities
+- Classical Panchakarma (Vamana, Virechana, Basti, Nasya, Raktamokshana)
+- Non-Surgical Spine, Neck & Joint Care (Lumbar Disc Bulge, Sciatica, Cervical Spondylosis, Osteoarthritis)
+- Stroke & Neurological Rehabilitation (Hemiplegia recovery, Bell's palsy, neuropathy)
+- Ayurvedic Gynaecology, Fertility & Postnatal Care
+- International Patient Desk (TRV Airport transfers & medical visa letter guidance)
+
+## Canonical Website Index
 - Home: https://susruthaayurveda.com/
-- About Susrutha: https://susruthaayurveda.com/about-us
-- Branches & Locations: https://susruthaayurveda.com/branches
-- Doctors & Specialists: https://susruthaayurveda.com/doctors
-- Treatments Index: https://susruthaayurveda.com/treatments
-- Conditions Index: https://susruthaayurveda.com/conditions
+- Kowdiar Clinic: https://susruthaayurveda.com/branches/kowdiar
+- Kattakada Hospital: https://susruthaayurveda.com/branches/kattakada
+- All Branches: https://susruthaayurveda.com/branches
+- Doctors: https://susruthaayurveda.com/doctors
+- Treatments: https://susruthaayurveda.com/treatments
+- Conditions: https://susruthaayurveda.com/conditions
 - Care Packages: https://susruthaayurveda.com/packages
 - International Patients: https://susruthaayurveda.com/international-patients
+- About Susrutha: https://susruthaayurveda.com/about-us
 - Facilities: https://susruthaayurveda.com/facilities
-- Patient Testimonials: https://susruthaayurveda.com/testimonials
+- Testimonials: https://susruthaayurveda.com/testimonials
+- Health Blogs: https://susruthaayurveda.com/blogs
+- FAQ: https://susruthaayurveda.com/faq
 - Book Appointment: https://susruthaayurveda.com/appointment
 - Contact Us: https://susruthaayurveda.com/contact-us

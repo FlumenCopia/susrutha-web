@@ -48,8 +48,8 @@ const fallbackContactCards = [
     icon: "pin" as const,
     title: "Kowdiar City OPD Centre",
     primary: [
-      "Near Trivandrum Tennis Club, Kowdiar Palace Road,",
-      "Kowdiar, Thiruvananthapuram, Kerala - 695003"
+      "Ground Floor, Urban Heights, Opp. Income Tax Office,",
+      "Pipelane Road, Kowdiar, Thiruvananthapuram - 695003"
     ],
     secondary: ["Outpatient OPD Clinic & Daycare Panchakarma", "OP Direct: +91 80754 33728"],
     link: "tel:+918075433728",
@@ -93,6 +93,7 @@ export function ContactReferencePage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -146,18 +147,19 @@ export function ContactReferencePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!formData.name.trim()) {
-      alert("Please enter your full name.");
+      setSubmitError("Please enter your full name.");
       return;
     }
     if (!formData.phone.trim()) {
-      alert("Please enter your contact phone number.");
+      setSubmitError("Please enter your contact phone number.");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await submitContactEnquiry({
+      const res = await submitContactEnquiry({
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         email: formData.email.trim() || undefined,
@@ -168,11 +170,14 @@ export function ContactReferencePage() {
           ? `Preferred Date: ${formData.date || "Flexible"} | Service: ${formData.service} | ${formData.message}`
           : `Service Enquiry: ${formData.service}`,
       });
+      if (res && (res.ok === false || (res.success === false && !res.data))) {
+        setSubmitError(res.message || "Could not submit your enquiry. Please check details or call +91 96566 56736.");
+        return;
+      }
       setIsSubmitted(true);
     } catch (err) {
       console.error("Contact lead API submission error:", err);
-      alert("Enquiry recorded. Our care desk will contact you shortly.");
-      setIsSubmitted(true);
+      setSubmitError("Unable to reach our server right now. Please call +91 96566 56736 or Kowdiar desk +91 80754 33728.");
     } finally {
       setIsSubmitting(false);
     }
@@ -289,7 +294,7 @@ export function ContactReferencePage() {
                       <input
                         id="booking-phone"
                         type="tel"
-                        placeholder="+91 94470 00000"
+                        placeholder="+91 96566 00000"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         required
@@ -375,11 +380,39 @@ export function ContactReferencePage() {
                     </div>
                   </div>
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginBottom: "14px",
+                        padding: "10px 14px",
+                        borderRadius: "10px",
+                        backgroundColor: "rgba(185, 28, 28, 0.9)",
+                        color: "#ffffff",
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="contact-booking-btn-wrap">
                     <button type="submit" className="contact-booking-submit-btn" disabled={isSubmitting}>
                       {isSubmitting ? "Submitting..." : "Submit Enquiry"}
                     </button>
                   </div>
+                  <p style={{ marginTop: "10px", fontSize: "12px", color: "rgba(255,255,255,0.85)", textAlign: "center" }}>
+                    By submitting, you agree to our{" "}
+                    <Link href="/privacy-policy" style={{ color: "#f7d188", textDecoration: "underline" }}>
+                      Privacy Policy
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/terms" style={{ color: "#f7d188", textDecoration: "underline" }}>
+                      Medical Disclaimer
+                    </Link>
+                    .
+                  </p>
                 </form>
               )}
             </div>

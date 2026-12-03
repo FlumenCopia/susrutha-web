@@ -8,12 +8,12 @@ const facilityPrograms = [
   {
     title: "Panchakarma Treatment Suites",
     text: "Private, hygienic treatment rooms equipped with traditional droni tables and steam units.",
-    image: "/images/ayurveda-village-room.webp",
+    image: "/images/treatment-panchakarma.webp",
   },
   {
     title: "Inpatient Residential Care",
     text: "Serene, well-ventilated rooms with round-the-clock nursing care and Sattvic meals.",
-    image: "/images/kattakada-hero-landscape.webp",
+    image: "/images/ayurveda-hospital-garden.webp",
   },
 ];
 

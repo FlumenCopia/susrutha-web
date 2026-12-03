@@ -2,172 +2,193 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { SiteShell } from "@/app/components/common/SiteShell";
+import { JsonLd } from "@/app/components/common/JsonLd";
 import { BranchesTrustPanel } from "@/app/components/branches/BranchesTrustPanel";
 import { BranchesCTA } from "@/app/components/branches/BranchesCTA";
+import { buildRouteMetadata, HOSPITAL_NAP, SITE_URL } from "@/app/lib/seo";
+import { generateBranchPageSchema, generateFAQPageSchema } from "@/app/utils/jsonLd";
 
-export const metadata: Metadata = {
-  title: "Susrutha Ayurvedic Clinic & Panchakarma Centre Kowdiar | Trivandrum",
+export const metadata: Metadata = buildRouteMetadata({
+  title: "Best Ayurvedic Clinic & Panchakarma Centre in Kowdiar, Trivandrum | Susrutha Ayurveda",
   description:
-    "Specialist Ayurvedic doctor consultation, Nadi Pariksha, and daycare Panchakarma therapies (Shirodhara, Abhyangam, Kizhi) at Ground Floor, Urbon Heights, Opp. Income Tax Office, Kowdiar, Trivandrum.",
+    "Visit Susrutha Ayurvedic Clinic at Urban Heights, Opp. Income Tax Office, Pipelane Road, Kowdiar, Thiruvananthapuram. Specialist BAMS & MD consultations, Nadi Pariksha & daycare Panchakarma.",
+  path: "/branches/kowdiar",
+  image: "/images/opt_spine_joint.jpg",
+  imageAlt: "Susrutha Ayurvedic Clinic & Panchakarma Centre Kowdiar, Thiruvananthapuram",
   keywords: [
-    "ayurvedic clinic in kowdiar",
-    "panchakarma centre kowdiar",
+    "best ayurvedic clinic in kowdiar",
+    "ayurvedic hospital in kowdiar",
+    "panchakarma centre kowdiar trivandrum",
     "ayurvedic doctor in kowdiar",
-    "ayurvedic clinic near kowdiar palace",
-    "nadi pariksha kowdiar",
-    "shirodhara kowdiar trivandrum",
-    "ayurvedic doctor kuravankonam",
-    "ayurvedic consultation vellayambalam",
+    "ayurvedic clinic kuravankonam",
+    "ayurvedic doctor vellayambalam sasthamangalam",
+    "ayurvedic treatment pattom ambalamukku peroorkada",
+    "nadi pariksha kowdiar thiruvananthapuram",
+    "shirodhara abhyangam kowdiar",
   ],
-  alternates: {
-    canonical: "https://susruthaayurveda.com/branches/kowdiar",
-  },
-  openGraph: {
-    title: "Susrutha Ayurvedic Clinic & Panchakarma Centre Kowdiar | Trivandrum",
-    description:
-      "Executive outpatient Ayurvedic clinic, specialist consultations, and daycare Panchakarma therapies in the heart of Trivandrum at Kowdiar.",
-    url: "https://susruthaayurveda.com/branches/kowdiar",
-    images: [{ url: "/images/opt_spine_joint.jpg", width: 1200, height: 630 }],
-  },
-};
+});
 
-const kowdiarSchema = {
-  "@context": "https://schema.org",
-  "@type": "MedicalClinic",
-  "@id": "https://susruthaayurveda.com/branches/kowdiar#clinic",
-  "name": "Susrutha Ayurvedic Clinic & Daycare Panchakarma Centre - Kowdiar",
-  "alternateName": ["Susrutha Ayurveda Kowdiar", "Susrutha Kowdiar OP Outlet"],
-  "url": "https://susruthaayurveda.com/branches/kowdiar",
-  "telephone": "+91 80754 33728",
-  "email": "susruthaayurveda@gmail.com",
-  "priceRange": "$$",
-  "image": "https://susruthaayurveda.com/images/opt_spine_joint.jpg",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Ground Floor, Urbon Heights, Opposite Income Tax Office, Pipelane Road",
-    "addressLocality": "Kowdiar, Thiruvananthapuram",
-    "addressRegion": "Kerala",
-    "postalCode": "695003",
-    "addressCountry": "IN"
+const kowdiarFaqs = [
+  {
+    question: "Where is Susrutha Ayurvedic Clinic located in Kowdiar, Thiruvananthapuram?",
+    answer:
+      "Susrutha Ayurvedic Clinic is located on the Ground Floor, Urban Heights, Opposite the Income Tax Office, Pipelane Road, Kowdiar, Thiruvananthapuram 695003. It is easily accessible from Kuravankonam, Vellayambalam, Sasthamangalam, Vazhuthacaud, Pattom, Ambalamukku, and Peroorkada.",
   },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 8.5241,
-    "longitude": 76.9632
+  {
+    question: "What treatments and consultations are offered at the Kowdiar clinic?",
+    answer:
+      "The Kowdiar clinic provides senior Ayurvedic doctor consultations, Nadi Pariksha (pulse assessment), spine and joint pain therapy including Kati Basti and Kizhi, Abhyangam, Shirodhara, lifestyle disorder management, and authentic classical medicines from the Susrutha Pharmacy counter.",
   },
-  "areaServed": [
-    { "@type": "Place", "name": "Kowdiar" },
-    { "@type": "Place", "name": "Kuravankonam" },
-    { "@type": "Place", "name": "Vellayambalam" },
-    { "@type": "Place", "name": "Sasthamangalam" },
-    { "@type": "Place", "name": "Pattom" },
-    { "@type": "Place", "name": "Jawahar Nagar" },
-    { "@type": "AdministrativeArea", "name": "Thiruvananthapuram" }
-  ],
-  "openingHoursSpecification": [
-    {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      "opens": "09:00",
-      "closes": "19:00"
-    }
-  ]
-};
+  {
+    question: "What are the OPD timings and contact number for Susrutha Kowdiar?",
+    answer:
+      "Susrutha Kowdiar operates seven days a week from 9:00 AM to 7:00 PM (Monday to Sunday). You can schedule an appointment online or call the Kowdiar direct desk on +91 80754 33728.",
+  },
+];
 
 export default function KowdiarBranchPage() {
+  const branchSchema = generateBranchPageSchema("kowdiar");
+  const faqSchema = generateFAQPageSchema(kowdiarFaqs);
+
   return (
     <SiteShell>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(kowdiarSchema) }}
-      />
+      <JsonLd data={branchSchema} />
+      <JsonLd data={faqSchema} />
       <div className="branches-premium-page">
-        {/* Kowdiar Dedicated Hero Section */}
         <section className="branches-hero">
           <div className="branches-hero-inner">
-            <span className="branches-badge">Executive City OPD & Panchakarma Clinic</span>
-            <h1>Susrutha Ayurvedic Clinic & Daycare Panchakarma — Kowdiar</h1>
+            <nav className="inner-breadcrumb" aria-label="Breadcrumb" style={{ marginBottom: "1rem" }}>
+              <span><Link href="/">Home</Link></span>
+              <span><i aria-hidden="true">/</i><Link href="/branches">Branches</Link></span>
+              <span><i aria-hidden="true">/</i><span>Kowdiar Clinic</span></span>
+            </nav>
+            <span className="branches-badge">Executive City OPD &amp; Panchakarma Clinic</span>
+            <h1>Susrutha Ayurvedic Clinic &amp; Daycare Panchakarma &mdash; Kowdiar, Trivandrum</h1>
             <p>
-              Located in the heart of Trivandrum at Urbon Heights, Kowdiar. Offering physician-led consultations, 
-              pulse diagnosis (Nadi Pariksha), classical daycare Panchakarma therapies, and genuine Ayurvedic medicines.
+              Located in the heart of Thiruvananthapuram at Urban Heights, Opposite Income Tax Office, Pipelane Road,
+              Kowdiar. Providing senior physician consultations, Nadi Pariksha, classical daycare Panchakarma, and
+              spine care for residents across Kowdiar, Kuravankonam, Vellayambalam, Sasthamangalam, and Pattom.
             </p>
             <div className="branches-hero-actions">
-              <Link href="/appointment" className="branches-btn-primary">
+              <Link href="/appointment?branch=kowdiar" className="branches-btn-primary">
                 Book Consultation at Kowdiar
               </Link>
               <a href="tel:+918075433728" className="branches-btn-secondary">
-                Call: +91 80754 33728
+                Call: {HOSPITAL_NAP.kowdiar.mobile}
               </a>
             </div>
           </div>
         </section>
 
-        {/* Location & Facility Card */}
         <section className="branches-locations-section" style={{ padding: "3rem 1.5rem" }}>
           <div className="branches-container" style={{ maxWidth: "1100px", margin: "0 auto" }}>
             <div className="branch-location-card" style={{ gridTemplateColumns: "1fr" }}>
               <div className="branch-location-image" style={{ height: "350px", position: "relative" }}>
                 <Image
                   src="/images/opt_spine_joint.jpg"
-                  alt="Susrutha Ayurvedic Clinic Kowdiar Trivandrum"
+                  alt="Susrutha Ayurvedic Clinic & Panchakarma Centre Kowdiar, Thiruvananthapuram"
                   fill
+                  priority
+                  sizes="(max-width: 1100px) 100vw, 1100px"
                   style={{ objectFit: "cover" }}
                 />
                 <span>Kowdiar Executive Clinic</span>
               </div>
               <div className="branch-location-body">
-                <h3>Susrutha Panchakarma Hospital OP Outlet — Kowdiar</h3>
+                <h2>Susrutha Panchakarma Hospital OP Clinic &mdash; Kowdiar, Thiruvananthapuram</h2>
                 <p className="branch-location-address">
-                  Ground Floor, Urbon Heights, Opposite Income Tax Office, Pipelane Road, Kowdiar, Trivandrum - 695003
+                  Ground Floor, Urban Heights, Opposite Income Tax Office, Pipelane Road, Kowdiar, Thiruvananthapuram, Kerala &ndash; 695003
                 </p>
                 <p className="branch-location-description">
-                  Conveniently situated just 2 minutes from Kowdiar Palace, our city clinic provides direct access to 
-                  senior Ayurvedic Vaidyas without traveling outside the city. Ideal for working professionals, residents of 
-                  Kowdiar, Kuravankonam, Vellayambalam, and Sasthamangalam seeking targeted pain relief, stress management, and rejuvenation.
+                  Serving patients from Kowdiar, Kuravankonam, Ambalamukku, Peroorkada, Vazhuthacaud, Sasthamangalam,
+                  Vellayambalam, Pattom, Kesavadasapuram, Maruthankuzhy, Ulloor, Kumarapuram, Medical College area,
+                  Kazhakootam, and Technopark. Our city outpatient clinic brings over 40 years of Susrutha&apos;s classical
+                  Kerala Ayurveda heritage to a calm, accessible urban center, backed by our 40-bed inpatient campus in{" "}
+                  <Link href="/branches/kattakada" style={{ color: "#1b4332", textDecoration: "underline" }}>
+                    Kattakada
+                  </Link>
+                  .
                 </p>
 
                 <div className="branch-location-meta" style={{ margin: "1.5rem 0" }}>
                   <span>
-                    <strong>Hours:</strong> 09:00 AM - 07:00 PM (Monday - Sunday)
+                    <strong>Hours:</strong> {HOSPITAL_NAP.kowdiar.hours}
                   </span>
                   <a href="tel:+918075433728">
-                    <strong>Direct Desk:</strong> +91 80754 33728
+                    <strong>Direct Desk:</strong> {HOSPITAL_NAP.kowdiar.mobile}
                   </a>
                 </div>
 
-                <h4 style={{ fontSize: "1.1rem", marginBottom: "0.75rem", color: "#1b4332" }}>
-                  Key Services Available at Kowdiar:
-                </h4>
+                <h3 style={{ fontSize: "1.1rem", marginBottom: "0.75rem", color: "#1b4332" }}>
+                  Clinical Services Available at Kowdiar:
+                </h3>
                 <div className="branch-location-tags">
-                  <span>Specialist OPD Consultations</span>
-                  <span>Nadi Pariksha (Pulse Diagnosis)</span>
-                  <span>Daycare Panchakarma Therapies</span>
-                  <span>Shirodhara & Abhyangam</span>
-                  <span>Kizhi (Podikizhi, Elakizhi)</span>
-                  <span>Kati Basti & Greeva Basti</span>
-                  <span>Susrutha Pharmacy Medicine Counter</span>
-                  <span>Lifestyle & Diet Counseling</span>
+                  <Link href="/doctors">Specialist OPD Consultations</Link>
+                  <Link href="/treatments/panchakarma">Daycare Panchakarma Therapies</Link>
+                  <Link href="/treatments/shirodhara">Shirodhara &amp; Stress Care</Link>
+                  <Link href="/treatments/abhyangam">Abhyangam Rejuvenation</Link>
+                  <Link href="/treatments/njavarakizhi">Kizhi Therapies</Link>
+                  <Link href="/treatments/kati-basti">Kati Basti Spine Care</Link>
+                  <Link href="/conditions">Chronic Condition Pathways</Link>
+                  <Link href="/packages">Wellness Care Packages</Link>
                 </div>
 
                 <div style={{ marginTop: "2rem" }}>
-                  <h4 style={{ fontSize: "1.1rem", marginBottom: "0.5rem", color: "#1b4332" }}>Consulting Physicians:</h4>
+                  <h3 style={{ fontSize: "1.1rem", marginBottom: "0.5rem", color: "#1b4332" }}>
+                    Consulting Ayurvedic Physicians:
+                  </h3>
                   <ul style={{ listStyle: "disc", paddingLeft: "1.25rem", color: "#4a5568", lineHeight: "1.8" }}>
-                    <li><strong>Dr. Krishnakumar K., MD (Ayur)</strong> — Chief Consultant Physician</li>
-                    <li><strong>Dr. Sreeja Krishna S., BAMS</strong> — Senior Consultant Physician</li>
+                    <li>
+                      <Link href="/doctors/dr-krishnakumar-k" style={{ color: "inherit", fontWeight: 700 }}>
+                        Dr. Krishnakumar K., MD (Ayur)
+                      </Link>{" "}
+                      &mdash; Chief Consultant Physician (Spine Care, Panchakarma &amp; Kayachikitsa)
+                    </li>
+                    <li>
+                      <Link href="/doctors/dr-sreeja-krishna-s" style={{ color: "inherit", fontWeight: 700 }}>
+                        Dr. Sreeja Krishna S., BAMS
+                      </Link>{" "}
+                      &mdash; Senior Consultant Physician (Lifestyle Disorders, Skin &amp; General Ayurveda)
+                    </li>
                   </ul>
+                </div>
+
+                <div style={{ marginTop: "2rem" }}>
+                  <h2 style={{ fontSize: "1.35rem", marginBottom: "1rem", color: "#1b4332" }}>
+                    Which is the best Ayurvedic clinic in Kowdiar, Thiruvananthapuram?
+                  </h2>
+                  <p style={{ color: "#4a5568", lineHeight: "1.75", marginBottom: "1.5rem" }}>
+                    Susrutha Ayurvedic Clinic at Urban Heights on Pipelane Road in Kowdiar offers specialist BAMS and
+                    MD Ayurveda consultations, classical daycare Panchakarma, and targeted spine and joint therapies with
+                    direct referral access to Susrutha&apos;s 40-bed inpatient hospital in Kattakada.
+                  </p>
+
+                  <h3 style={{ fontSize: "1.1rem", marginBottom: "0.75rem", color: "#1b4332" }}>
+                    Frequently Asked Questions &mdash; Kowdiar Clinic
+                  </h3>
+                  <div style={{ display: "grid", gap: "1rem" }}>
+                    {kowdiarFaqs.map((faq) => (
+                      <div key={faq.question} style={{ borderTop: "1px solid #e2e8f0", paddingTop: "0.75rem" }}>
+                        <strong style={{ display: "block", color: "#1b4332", marginBottom: "0.35rem" }}>
+                          {faq.question}
+                        </strong>
+                        <p style={{ color: "#4a5568", margin: 0, lineHeight: "1.65" }}>{faq.answer}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div style={{ marginTop: "2rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}>
                   <a
-                    href="https://maps.google.com/?q=Susrutha+Panchakarma+Hospital+OP+Outlet+Kowdiar"
+                    href={HOSPITAL_NAP.kowdiar.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="branches-btn-secondary"
                     style={{ textDecoration: "none" }}
                   >
-                    Open in Google Maps &rarr;
+                    Directions to Kowdiar Clinic on Google Maps &rarr;
                   </a>
-                  <Link href="/appointment" className="branches-btn-primary" style={{ textDecoration: "none" }}>
+                  <Link href="/appointment?branch=kowdiar" className="branches-btn-primary" style={{ textDecoration: "none" }}>
                     Book Kowdiar Appointment
                   </Link>
                 </div>

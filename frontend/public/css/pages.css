@@ -7125,7 +7125,7 @@ body .site-header .nav-actions .btn-primary::after {
 .nav-search-input {
   width: 100%;
   border: none !important;
-  outline: none !important;
+  outline: none;
   background: transparent !important;
   color: #000a04 !important;
   font-size: 13px !important;

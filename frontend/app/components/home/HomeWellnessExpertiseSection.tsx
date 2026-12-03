@@ -79,14 +79,14 @@ export function HomeWellnessExpertiseSection() {
         <div className="home-wellness-outline" aria-hidden="true" />
         <div className="home-wellness-photo">
           <Image
-            src="/ch.png"
-            alt="Vintage Ayurvedic master sorting dried herbs in traditional courtyard"
+            src="/images/ch-heritage.webp"
+            alt="Classical Kerala Ayurvedic physician preparing traditional herbal medicines at Susrutha Ayurveda"
             fill
             sizes="(max-width: 980px) 100vw, 48vw"
           />
         </div>
 
-        <div className="home-wellness-badge" aria-label="25 plus years of excellence">
+        <div className="home-wellness-badge" aria-label="40 plus years of excellence">
           <strong>40+</strong>
           <span>
             Years of
@@ -115,10 +115,10 @@ export function HomeWellnessExpertiseSection() {
         </div> */}
 
         <p>
-          Susrutha began in Kattakada through the vision of Ayurvedic physicians Sri. P. Krishna Pillai and Sri.
-          P.K. Pillai. Their clinic grew into a hospital under the guidance of Prof. Dr. Krishnankutty Nair, and
-          today the institute continues that legacy through physician-led care, research-minded practice, and a
-          dedicated clinical team.
+          Susrutha began in Kattakada, Thiruvananthapuram through the vision of Ayurvedic physicians Sri. P. Krishna
+          Pillai and Sri. P.K. Pillai, and grew under Prof. Dr. Krishnankutty Nair (Ex-HoD Panchakarma, Govt. Ayurveda
+          College, Trivandrum). Today our 40-bed inpatient hospital in Kattakada and outpatient clinic in Kowdiar deliver
+          physician-led Kerala Panchakarma, spine care, and rehabilitation for patients across Kerala and India.
         </p>
 
         {/* <div className="home-wellness-metrics" aria-label="Susrutha highlights">

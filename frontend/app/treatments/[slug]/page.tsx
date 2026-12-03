@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "../../components/common/SiteShell";
+import { JsonLd } from "../../components/common/JsonLd";
 import { TreatmentDetailReferencePage } from "../../components/inner/TreatmentDetailReferencePage";
-import { getPublicTreatmentBySlug, getPublicTreatments } from "../../services/api";
+import { getPublicTreatmentBySlug } from "../../services/api";
+import { buildRouteMetadata } from "../../lib/seo";
 import { generateMedicalProcedureSchema } from "../../utils/jsonLd";
 
 type TreatmentDetailPageProps = {
@@ -16,38 +18,37 @@ export async function generateMetadata({ params }: TreatmentDetailPageProps): Pr
   const treatment = await getPublicTreatmentBySlug(slug);
 
   if (!treatment) {
-    return {
-      title: "Treatment Details | Susrutha Ayurveda",
-    };
+    return buildRouteMetadata({
+      title: "Ayurvedic Treatment Details | Susrutha Ayurveda",
+      description: "Classical Ayurvedic Panchakarma therapy details at Susrutha Ayurveda in Thiruvananthapuram.",
+      path: `/treatments/${slug}`,
+      noindex: true,
+    });
   }
 
-  const title = `${treatment.title || "Ayurvedic Treatment"} in Trivandrum, Kerala | Susrutha Ayurveda`;
+  const title = `${treatment.title || "Ayurvedic Treatment"} in Trivandrum & Kowdiar | Susrutha Ayurveda Kerala`;
   const description =
     treatment.shortDescription ||
     treatment.overview ||
     treatment.text ||
-    `Specialized Ayurvedic care for ${treatment.title}. Classical Panchakarma protocols supervised by senior physicians in Kowdiar and Kattakada campuses, Thiruvananthapuram.`;
+    `Specialized Ayurvedic ${treatment.title} therapy supervised by senior BAMS & MD physicians at Susrutha Ayurveda in Kowdiar and Kattakada, Thiruvananthapuram.`;
 
-  return {
+  return buildRouteMetadata({
     title,
-    description: description.slice(0, 160),
+    description,
+    path: `/treatments/${slug}`,
+    image: treatment.coverImage || treatment.image,
+    imageAlt: `${treatment.title} treatment at Susrutha Ayurveda Thiruvananthapuram`,
     keywords: [
       treatment.title,
+      `${treatment.title} kowdiar`,
       `${treatment.title} trivandrum`,
+      `${treatment.title} thiruvananthapuram`,
       `${treatment.title} ayurveda kerala`,
-      "panchakarma kowdiar",
+      "panchakarma treatment kerala",
       "susrutha ayurveda",
     ],
-    alternates: {
-      canonical: `https://susruthaayurveda.com/treatments/${slug}`,
-    },
-    openGraph: {
-      title,
-      description: description.slice(0, 160),
-      url: `https://susruthaayurveda.com/treatments/${slug}`,
-      images: treatment.image || treatment.coverImage ? [treatment.image || treatment.coverImage] : undefined,
-    },
-  };
+  });
 }
 
 export default async function TreatmentDetailPage({ params }: TreatmentDetailPageProps) {
@@ -58,16 +59,11 @@ export default async function TreatmentDetailPage({ params }: TreatmentDetailPag
     notFound();
   }
 
-  const procedureSchema = generateMedicalProcedureSchema(treatment);
+  const procedureSchema = generateMedicalProcedureSchema(treatment, slug);
 
   return (
     <SiteShell>
-      {procedureSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(procedureSchema) }}
-        />
-      )}
+      <JsonLd data={procedureSchema} />
       <TreatmentDetailReferencePage treatment={treatment} />
     </SiteShell>
   );

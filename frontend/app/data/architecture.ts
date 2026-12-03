@@ -80,6 +80,8 @@ export const completeSitemap: LinkItem[] = [
       { label: "Dr. Anju S.", href: "/doctors/dr-anju-s" },
     ],
   },
+  { label: "Branches — Kowdiar", href: "/branches/kowdiar" },
+  { label: "Branches — Kattakada", href: "/branches/kattakada" },
   { label: "Departments", href: "/departments" },
   { label: "Facilities", href: "/facilities" },
   { label: "International Patients", href: "/international-patients" },
@@ -99,7 +101,6 @@ export const completeSitemap: LinkItem[] = [
   { label: "Book Appointment", href: "/appointment" },
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms" },
-  { label: "404 Page", href: "/not-found" },
 ];
 
 export const desktopNavigation: LinkItem[] = [
@@ -173,7 +174,8 @@ export const footerNavigation = [
     title: "Patient Links",
     links: [
       { label: "Book Appointment", href: "/appointment" },
-      { label: "Patient Care", href: "/patient-care" },
+      { label: "Kowdiar Clinic", href: "/branches/kowdiar" },
+      { label: "Kattakada Hospital", href: "/branches/kattakada" },
       { label: "International Patients", href: "/international-patients" },
       { label: "Facilities", href: "/facilities" },
       { label: "FAQ", href: "/faq" },
@@ -185,10 +187,9 @@ export const footerNavigation = [
     title: "Useful Links",
     links: [
       { label: "Departments", href: "/departments" },
-      { label: "Services", href: "/services" },
+      { label: "Treatments", href: "/treatments" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms & Conditions", href: "/terms" },
-      { label: "Sitemap", href: "/sitemap" },
     ],
   },
 ];
@@ -337,51 +338,6 @@ export const treatments = [
 ];
 
 export const doctorsDirectory: DoctorDirectoryItem[] = [
-  {
-    slug: "dr-nikhil-sharma",
-    title: "Dr. Nikhil Sharma",
-    meta: "Founder & Chief Physician | Panchakarma and Holistic Care",
-    text: "Founder physician guiding Panchakarma, detoxification, rejuvenation, and holistic Ayurveda care with a patient-first approach.",
-    image: "/images/founder-nikhil-sharma.webp",
-    experience: "18+ Years",
-    patients: "12K+",
-    availability: "Mon, Wed, Fri",
-    languages: ["English", "Malayalam", "Hindi"],
-    credentials: ["Founder & Chief Physician", "Panchakarma planning", "Holistic chronic care"],
-    focusAreas: ["Panchakarma detox", "Chronic wellness", "Digestive balance", "Rejuvenation care"],
-    approach: ["Detailed constitution assessment", "Physician-guided therapy plan", "Diet and routine correction", "Follow-up wellness review"],
-    quote: "Healing works best when classical Ayurveda is personalized with clarity, patience, and trust.",
-  },
-  {
-    slug: "dr-meera-iyer",
-    title: "Dr. Meera Iyer",
-    meta: "Founder & Wellness Director | Women's Health and Preventive Care",
-    text: "Wellness director focused on women's health, nutrition, preventive Ayurveda, and balanced lifestyle planning.",
-    image: "/images/founder-meera-iyer.webp",
-    experience: "15+ Years",
-    patients: "9K+",
-    availability: "Tue, Thu, Sat",
-    languages: ["English", "Malayalam", "Tamil"],
-    credentials: ["Founder & Wellness Director", "Women's health guidance", "Nutrition and preventive Ayurveda"],
-    focusAreas: ["Women's wellness", "Preventive care", "Nutrition planning", "Lifestyle balance"],
-    approach: ["Personal wellness mapping", "Nutrition-led care plan", "Gentle therapy selection", "Long-term lifestyle support"],
-    quote: "A balanced life is built through small daily choices, supported by compassionate clinical care.",
-  },
-  {
-    slug: "dr-arjun-das",
-    title: "Dr. Arjun Das",
-    meta: "Founder & Research Director | Ayurvedic Research and Evidence-Based Care",
-    text: "Research director supporting evidence-based Ayurvedic protocols, clinical quality, and patient education.",
-    image: "/images/founder-arjun-das.webp",
-    experience: "12+ Years",
-    patients: "7K+",
-    availability: "Mon, Thu, Sat",
-    languages: ["English", "Malayalam", "Hindi"],
-    credentials: ["Founder & Research Director", "Evidence-based Ayurveda", "Clinical quality systems"],
-    focusAreas: ["Ayurvedic research", "Protocol planning", "Patient education", "Preventive health"],
-    approach: ["Evidence-informed consultation", "Structured treatment protocol", "Outcome tracking", "Clear patient education"],
-    quote: "Modern Ayurvedic care should be measurable, thoughtful, and deeply rooted in classical wisdom.",
-  },
   {
     slug: "dr-krishnakumar-k",
     title: "Dr. Krishnakumar K.",
@@ -791,9 +747,9 @@ export const basePages: Record<string, PageContent> = {
     ],
     intro: "The contact page gives patients multiple routes to enquire, call, message, locate a branch, or book a consultation.",
     highlights: [
-      { title: "Call", text: "Direct phone actions for appointment and branch queries.", href: "tel:+919447003191" },
-      { title: "WhatsApp", text: "Quick chat entry for appointment support.", href: "https://wa.me/919447003191" },
-      { title: "Email", text: "Formal enquiries and document sharing.", href: "mailto:info@susruthaayurveda.com" },
+      { title: "Call Kattakada", text: "24x7 Hospital Helpline & Admissions: +91 96566 56736 / 0471-2291027.", href: "tel:+919656656736" },
+      { title: "Call Kowdiar Clinic", text: "City OP Clinic & Daycare Panchakarma Desk: +91 80754 33728.", href: "tel:+918075433728" },
+      { title: "Email", text: "Formal enquiries and medical document sharing: susruthaayurveda@gmail.com.", href: "mailto:susruthaayurveda@gmail.com" },
     ],
     sections: [
       { title: "Contact form fields", text: "The form captures enough detail for routing without feeling heavy.", items: ["Name", "Phone", "Concern", "Preferred branch", "Message"] },
@@ -824,37 +780,37 @@ export const basePages: Record<string, PageContent> = {
   privacy: {
     eyebrow: "Privacy",
     title: "Privacy Policy",
-    description: "Privacy, data collection, enquiry handling, and patient communication policy.",
+    description: "Patient confidentiality, enquiry handling, appointment coordination, and data protection standards at Susrutha Ayurveda.",
     breadcrumbs: [
       { label: "Home", href: "/" },
       { label: "Privacy Policy", href: "/privacy-policy" },
     ],
-    intro: "This page provides the policy structure for patient data, enquiry forms, appointment communication, and analytics.",
+    intro: "Susrutha Institute of Ayurvedic Sciences & Panchakarma Hospital respects patient privacy and handles all consultation and enquiry records responsibly.",
     highlights: [
-      { title: "Data Collected", text: "Name, contact details, appointment preferences, and enquiry message." },
-      { title: "Purpose", text: "Appointment coordination, patient support, and hospital communication." },
-      { title: "Protection", text: "Access controls, limited sharing, and responsible handling of patient information." },
+      { title: "Information Collected", text: "Contact details, preferred hospital branch (Kowdiar or Kattakada), and symptom summaries submitted voluntarily through appointment or enquiry forms." },
+      { title: "Purpose of Use", text: "Strictly used to schedule physician consultations, coordinate inpatient/outpatient care, and respond to medical queries." },
+      { title: "Confidentiality & Security", text: "Patient enquiries are restricted to authorized care coordinators and consulting Vaidyas, and are never sold or shared with third-party marketers." },
     ],
     sections: [
-      { title: "Policy sections", text: "Final legal copy should be reviewed before launch.", items: ["Information collection", "Use of information", "Sharing", "Retention", "Contact"] },
+      { title: "Patient Data Commitments", text: "We follow strict clinical confidentiality across digital forms and hospital records.", items: ["Voluntary appointment and enquiry collection", "Confidential physician review", "No third-party data resale", "Contact susruthaayurveda@gmail.com for data removal requests"] },
     ],
   },
   terms: {
-    eyebrow: "Terms",
+    eyebrow: "Terms & Medical Disclaimer",
     title: "Terms & Conditions",
-    description: "Website usage, appointment requests, medical disclaimer, and content terms.",
+    description: "Website usage terms, consultation scheduling policy, and healthcare information disclaimer for Susrutha Ayurveda.",
     breadcrumbs: [
       { label: "Home", href: "/" },
       { label: "Terms & Conditions", href: "/terms" },
     ],
-    intro: "Terms clarify that website information is educational and appointments require physician consultation and confirmation.",
+    intro: "Medical articles, therapy descriptions, and condition overviews on this website are educational and do not substitute an in-person clinical evaluation by a qualified Ayurvedic physician.",
     highlights: [
-      { title: "Website Use", text: "Content is provided for general information and patient education." },
-      { title: "Appointments", text: "Requests are confirmed by hospital staff based on availability." },
-      { title: "Medical Advice", text: "Diagnosis and treatment decisions happen only through qualified consultation." },
+      { title: "Medical Disclaimer", text: "All Panchakarma therapies, medicines, and dietary regimens require diagnosis and prescription by a registered BAMS or MD (Ayur) physician." },
+      { title: "Appointment Scheduling", text: "Online booking requests are confirmed by the Kowdiar or Kattakada care desk according to physician and treatment room availability." },
+      { title: "Individual Clinical Outcomes", text: "Treatment duration and recovery progress vary by individual Prakriti, health history, and adherence to prescribed care." },
     ],
     sections: [
-      { title: "Terms sections", text: "Final legal copy should be approved before production launch.", items: ["Use of site", "Appointments", "Payments", "Medical disclaimer", "Contact"] },
+      { title: "Patient Guidelines", text: "Please review these standard clinical and website terms before booking a consultation.", items: ["Educational content does not replace medical diagnosis", "In-person evaluation determines therapy suitability", "Appointments subject to campus schedule confirmation", "Emergency medical conditions require immediate acute hospital care"] },
     ],
   },
   affiliations: {
