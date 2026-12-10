@@ -5,8 +5,12 @@ import { SiteShell } from "@/app/components/common/SiteShell";
 import { JsonLd } from "@/app/components/common/JsonLd";
 import { BranchesTrustPanel } from "@/app/components/branches/BranchesTrustPanel";
 import { BranchesCTA } from "@/app/components/branches/BranchesCTA";
-import { buildRouteMetadata, HOSPITAL_NAP, SITE_URL } from "@/app/lib/seo";
+import { buildRouteMetadata, HOSPITAL_NAP } from "@/app/lib/seo";
 import { generateBranchPageSchema, generateFAQPageSchema } from "@/app/utils/jsonLd";
+import { getPublicBranches, getPublicDoctorsByDepartment } from "@/app/services/api";
+import { findDoctorBranchAvailability, formatScheduleDaysSummary } from "@/app/lib/schedule";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildRouteMetadata({
   title: "Best Ayurvedic Clinic & Panchakarma Centre in Kowdiar, Trivandrum | Susrutha Ayurveda",
@@ -46,7 +50,17 @@ const kowdiarFaqs = [
   },
 ];
 
-export default function KowdiarBranchPage() {
+export default async function KowdiarBranchPage() {
+  const [branchDoctors, allBranches] = await Promise.all([
+    getPublicDoctorsByDepartment("all", "KDR"),
+    getPublicBranches(),
+  ]);
+  const liveBranch = Array.isArray(allBranches)
+    ? allBranches.find((b: any) => {
+        const c = String(b.code || "").toUpperCase();
+        return c === "KDR" || c === "KWR";
+      })
+    : null;
   const branchSchema = generateBranchPageSchema("kowdiar");
   const faqSchema = generateFAQPageSchema(kowdiarFaqs);
 
@@ -112,7 +126,7 @@ export default function KowdiarBranchPage() {
 
                 <div className="branch-location-meta" style={{ margin: "1.5rem 0" }}>
                   <span>
-                    <strong>Hours:</strong> {HOSPITAL_NAP.kowdiar.hours}
+                    <strong>Hours:</strong> {liveBranch?.opdTimings || HOSPITAL_NAP.kowdiar.hours}
                   </span>
                   <a href="tel:+918075433728">
                     <strong>Direct Desk:</strong> {HOSPITAL_NAP.kowdiar.mobile}
@@ -138,18 +152,39 @@ export default function KowdiarBranchPage() {
                     Consulting Ayurvedic Physicians:
                   </h3>
                   <ul style={{ listStyle: "disc", paddingLeft: "1.25rem", color: "#4a5568", lineHeight: "1.8" }}>
-                    <li>
-                      <Link href="/doctors/dr-krishnakumar-k" style={{ color: "inherit", fontWeight: 700 }}>
-                        Dr. Krishnakumar K., MD (Ayur)
-                      </Link>{" "}
-                      &mdash; Chief Consultant Physician (Spine Care, Panchakarma &amp; Kayachikitsa)
-                    </li>
-                    <li>
-                      <Link href="/doctors/dr-sreeja-krishna-s" style={{ color: "inherit", fontWeight: 700 }}>
-                        Dr. Sreeja Krishna S., BAMS
-                      </Link>{" "}
-                      &mdash; Senior Consultant Physician (Lifestyle Disorders, Skin &amp; General Ayurveda)
-                    </li>
+                    {Array.isArray(branchDoctors) && branchDoctors.length > 0 ? (
+                      branchDoctors.map((doc: any) => {
+                        const branchAvail = findDoctorBranchAvailability(doc, liveBranch || "KDR");
+                        const summary = branchAvail ? formatScheduleDaysSummary(branchAvail) : "";
+                        const timing = branchAvail?.timings || "";
+                        const schedulePart = [summary, timing].filter(Boolean).join(" · ");
+                        return (
+                          <li key={doc._id || doc.slug}>
+                            <Link href={`/doctors/${doc.slug}`} style={{ color: "inherit", fontWeight: 700 }}>
+                              {doc.name}
+                              {doc.qualifications ? `, ${doc.qualifications}` : ""}
+                            </Link>
+                            {doc.designation ? ` — ${doc.designation}` : ""}
+                            {schedulePart ? ` · ${schedulePart}` : ""}
+                          </li>
+                        );
+                      })
+                    ) : (
+                      <>
+                        <li>
+                          <Link href="/doctors/dr-krishnakumar-k" style={{ color: "inherit", fontWeight: 700 }}>
+                            Dr. Krishnakumar K., MD (Ayur)
+                          </Link>{" "}
+                          &mdash; Chief Consultant Physician (Spine Care, Panchakarma &amp; Kayachikitsa)
+                        </li>
+                        <li>
+                          <Link href="/doctors/dr-sreeja-krishna" style={{ color: "inherit", fontWeight: 700 }}>
+                            Dr. Sreeja Krishna S., BAMS
+                          </Link>{" "}
+                          &mdash; Senior Consultant Physician (Lifestyle Disorders, Skin &amp; General Ayurveda)
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </div>
 

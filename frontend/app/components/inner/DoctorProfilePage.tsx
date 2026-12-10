@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { DoctorDirectoryItem } from "../../data/architecture";
 import { getImageDisplayUrl } from "../../services/api";
+import { formatAvailabilityEntryText } from "../../lib/schedule";
 
 type DoctorProfilePageProps = {
   doctor: DoctorDirectoryItem;
@@ -108,13 +109,7 @@ export function DoctorProfilePage({ doctor }: DoctorProfilePageProps) {
     ? rawAvailability
     : Array.isArray(rawAvailability) && rawAvailability.length > 0
     ? rawAvailability
-        .map((a: any) => {
-          if (typeof a === 'string') return a;
-          const prefix = a.branchName ? `${a.branchName}: ` : '';
-          const daysStr = a.days?.join?.(', ') || '';
-          const timing = a.timings ? ` (${a.timings})` : '';
-          return `${prefix}${daysStr}${timing}`.trim();
-        })
+        .map((a: any) => formatAvailabilityEntryText(a, true))
         .filter(Boolean)
         .join(' • ')
     : "On Appointment";

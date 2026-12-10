@@ -32,140 +32,34 @@ import {
   getPublicDepartments,
   getPublicPackages,
   getPublicTreatments,
+  getPublicAppointmentAvailability,
   getImageDisplayUrl,
   submitAppointmentBooking,
   submitContactEnquiry
 } from "../../services/api";
+import {
+  FULL_DAYS,
+  checkDoctorAvailability,
+  findNextWorkingDate,
+  getDoctorBranchTimeSlots,
+  getDoctorBranchTimings,
+  getDoctorWorkingDaysSummary,
+} from "../../lib/schedule";
 
 const defaultTimeSlots = [
-  { id: "slot-1", label: "09:00 AM", period: "Morning" },
-  { id: "slot-2", label: "09:30 AM", period: "Morning" },
-  { id: "slot-3", label: "10:00 AM", period: "Morning" },
-  { id: "slot-4", label: "10:30 AM", period: "Morning" },
-  { id: "slot-5", label: "11:00 AM", period: "Morning" },
-  { id: "slot-6", label: "11:30 AM", period: "Morning" },
-  { id: "slot-7", label: "02:00 PM", period: "Afternoon" },
-  { id: "slot-8", label: "02:30 PM", period: "Afternoon" },
-  { id: "slot-9", label: "03:00 PM", period: "Afternoon" },
-  { id: "slot-10", label: "03:30 PM", period: "Afternoon" },
-  { id: "slot-11", label: "04:00 PM", period: "Evening" },
-  { id: "slot-12", label: "04:30 PM", period: "Evening" },
+  { id: "slot-1", label: "09:00 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-2", label: "09:30 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-3", label: "10:00 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-4", label: "10:30 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-5", label: "11:00 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-6", label: "11:30 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-7", label: "02:00 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-8", label: "02:30 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-9", label: "03:00 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-10", label: "03:30 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-11", label: "04:00 PM", period: "Evening", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-12", label: "04:30 PM", period: "Evening", isBooked: false, status: "AVAILABLE" },
 ];
-
-const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-function findDoctorBranchAvailability(doc: any, branchOrId?: any): any | null {
-  if (!doc || !Array.isArray(doc.availability) || doc.availability.length === 0) return null;
-
-  if (!branchOrId) return doc.availability[0];
-
-  const targetId = typeof branchOrId === "object" ? (branchOrId._id || branchOrId.id || "") : String(branchOrId);
-  const targetCode = typeof branchOrId === "object" ? String(branchOrId.code || branchOrId.id || "").toUpperCase() : String(branchOrId).toUpperCase();
-  const targetName = typeof branchOrId === "object" ? String(branchOrId.name || "").toLowerCase() : String(branchOrId).toLowerCase();
-
-  const matched = doc.availability.find((a: any) => {
-    const aBranchId = typeof a.branchId === "object" ? (a.branchId?._id || "") : String(a.branchId || "");
-    const aCode = String(a.branchCode || (typeof a.branchId === "object" ? a.branchId?.code : "") || "").toUpperCase();
-    const aName = String(a.branchName || (typeof a.branchId === "object" ? a.branchId?.name : "") || "").toLowerCase();
-
-    if (targetId && aBranchId && String(aBranchId) === String(targetId)) return true;
-    if (targetCode && aCode && aCode === targetCode) return true;
-    if (
-      (targetCode === "KTK" || targetName.includes("kattakada") || targetName.includes("susrutha institute")) &&
-      (aCode === "KTK" || aName.includes("kattakada") || aName.includes("susrutha institute"))
-    ) {
-      return true;
-    }
-    if (
-      (targetCode === "KDR" || targetCode === "KWR" || targetName.includes("kowdiar")) &&
-      (aCode === "KDR" || aCode === "KWR" || aName.includes("kowdiar"))
-    ) {
-      return true;
-    }
-    return false;
-  });
-
-  return matched || null;
-}
-
-function getDoctorBranchTimings(doc: any, branchOrId?: any): string | null {
-  const entry = findDoctorBranchAvailability(doc, branchOrId);
-  return entry?.timings || null;
-}
-
-function getDoctorWorkingDays(doc: any, branchOrId?: any): string[] {
-  if (!doc) return SHORT_DAYS;
-
-  if (Array.isArray(doc.availability) && doc.availability.length > 0) {
-    const branchEntry = findDoctorBranchAvailability(doc, branchOrId);
-    if (branchEntry && Array.isArray(branchEntry.days) && branchEntry.days.length > 0) {
-      return branchEntry.days.map((d: string) => d.slice(0, 3));
-    }
-    if (branchOrId) {
-      return SHORT_DAYS;
-    }
-  }
-
-  if (Array.isArray(doc.availableDays) && doc.availableDays.length > 0) {
-    const days: string[] = [];
-    doc.availableDays.forEach((d: string) => {
-      if (d === "Daily" || d === "All Days") days.push(...SHORT_DAYS);
-      else if (d === "Except Sunday") days.push("Mon", "Tue", "Wed", "Thu", "Fri", "Sat");
-      else days.push(d.slice(0, 3));
-    });
-    return Array.from(new Set(days));
-  }
-
-  return SHORT_DAYS;
-}
-
-function checkDoctorAvailability(doc: any, dateStr: string, branchOrId?: any): boolean {
-  if (!dateStr || !doc) return true;
-  const dateObj = new Date(dateStr + "T00:00:00");
-  const dayName = SHORT_DAYS[dateObj.getDay()];
-  const workingDays = getDoctorWorkingDays(doc, branchOrId);
-  return workingDays.some((w) => w.toLowerCase().startsWith(dayName.toLowerCase()));
-}
-
-function formatDateToYYYYMMDD(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function findNextWorkingDate(doc: any, dateStr: string, branchOrId?: any): string {
-  if (!dateStr) return formatDateToYYYYMMDD(new Date());
-  let curr = new Date(dateStr + "T00:00:00");
-  for (let i = 1; i <= 14; i++) {
-    curr.setDate(curr.getDate() + 1);
-    const dayName = SHORT_DAYS[curr.getDay()];
-    const workingDays = getDoctorWorkingDays(doc, branchOrId);
-    if (workingDays.some((w) => w.toLowerCase().startsWith(dayName.toLowerCase()))) {
-      return formatDateToYYYYMMDD(curr);
-    }
-  }
-  return dateStr;
-}
-
-function getDoctorBranchTimeSlots(doc: any, branchOrId?: any): { id: string; label: string; period: string }[] {
-  const branchEntry = findDoctorBranchAvailability(doc, branchOrId);
-
-  if (!branchEntry || !Array.isArray(branchEntry.timeSlots) || branchEntry.timeSlots.length === 0) return [];
-
-  return branchEntry.timeSlots.map((slot: string, idx: number) => {
-    const upper = slot.toUpperCase();
-    const hourMatch = upper.match(/^(\d{1,2})/);
-    const hour = hourMatch ? parseInt(hourMatch[1], 10) : 0;
-    const period = upper.includes("AM")
-      ? "Morning"
-      : upper.includes("PM")
-      ? (hour >= 4 && hour < 12 ? "Evening" : "Afternoon")
-      : "";
-    return { id: `branch-slot-${idx}`, label: slot, period };
-  });
-}
 
 function AppointmentWizardContent() {
   const searchParams = useSearchParams();
@@ -220,6 +114,18 @@ function AppointmentWizardContent() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingReference, setBookingReference] = useState("");
+  const [liveAvailability, setLiveAvailability] = useState<{
+    found?: boolean;
+    date?: string;
+    isAvailable: boolean;
+    reason?: string;
+    scheduleSummary?: string;
+    timings?: string;
+    slots?: Array<{ time: string; period: string; isBooked: boolean; status: string }>;
+    nextAvailableDates?: Array<{ date: string; dayName: string; timings: string; label: string }>;
+  } | null>(null);
+  const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
+  const [availabilityRefreshTick, setAvailabilityRefreshTick] = useState(0);
 
   // Load Live Doctors, Branches, Departments, Packages & Treatments from Backend API
   useEffect(() => {
@@ -480,19 +386,87 @@ function AppointmentWizardContent() {
     [treatments, selectedTreatmentId]
   );
 
-  const selectedSlot = useMemo(() => {
+  // Live backend check for doctor schedule & per-slot occupancy on chosen date
+  useEffect(() => {
+    if (bookingMode !== "DOCTOR" || !selectedBranch || !selectedDoctor || !appointmentDate) {
+      setLiveAvailability(null);
+      return;
+    }
+
+    let active = true;
+    setIsCheckingAvailability(true);
+    getPublicAppointmentAvailability({
+      branchId: selectedBranch._id || selectedBranch.id,
+      branchCode: selectedBranch.code || selectedBranch.id,
+      doctorId: selectedDoctor._id || selectedDoctor.id,
+      doctorName: selectedDoctor.name,
+      date: appointmentDate,
+    })
+      .then((res) => {
+        if (!active) return;
+        setLiveAvailability(res);
+      })
+      .catch(() => {
+        if (active) setLiveAvailability(null);
+      })
+      .finally(() => {
+        if (active) setIsCheckingAvailability(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    bookingMode,
+    selectedBranch?._id,
+    selectedBranch?.code,
+    selectedBranch?.id,
+    selectedDoctor?._id,
+    selectedDoctor?.id,
+    selectedDoctor?.name,
+    appointmentDate,
+    availabilityRefreshTick,
+  ]);
+
+  const effectiveDoctorSlots = useMemo(() => {
+    if (liveAvailability?.found && Array.isArray(liveAvailability.slots) && liveAvailability.slots.length > 0) {
+      return liveAvailability.slots.map((s, idx) => ({
+        id: `live-slot-${idx}`,
+        label: s.time,
+        period: s.period,
+        isBooked: Boolean(s.isBooked),
+        status: s.status,
+      }));
+    }
     const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch);
     if (branchSlots.length > 0) {
-      const found = branchSlots.find((s) => s.id === selectedSlotId);
-      return found || branchSlots[0];
+      return branchSlots.map((s) => ({ ...s, isBooked: false, status: "AVAILABLE" }));
     }
-    return defaultTimeSlots.find((t) => t.id === selectedSlotId) || defaultTimeSlots[0];
-  }, [selectedSlotId, selectedDoctor, selectedBranch]);
+    return defaultTimeSlots;
+  }, [liveAvailability, selectedDoctor, selectedBranch]);
 
-  const isDoctorAvailable = useMemo(
-    () => checkDoctorAvailability(selectedDoctor, appointmentDate, selectedBranch),
-    [selectedDoctor, appointmentDate, selectedBranch]
-  );
+  useEffect(() => {
+    if (bookingMode !== "DOCTOR" || effectiveDoctorSlots.length === 0) return;
+    const current = effectiveDoctorSlots.find((s) => s.id === selectedSlotId);
+    if (!current || current.isBooked) {
+      const firstOpen = effectiveDoctorSlots.find((s) => !s.isBooked) || effectiveDoctorSlots[0];
+      if (firstOpen && firstOpen.id !== selectedSlotId) {
+        setSelectedSlotId(firstOpen.id);
+      }
+    }
+  }, [bookingMode, effectiveDoctorSlots, selectedSlotId]);
+
+  const selectedSlot = useMemo(() => {
+    const found = effectiveDoctorSlots.find((s) => s.id === selectedSlotId);
+    return found || effectiveDoctorSlots.find((s) => !s.isBooked) || effectiveDoctorSlots[0];
+  }, [selectedSlotId, effectiveDoctorSlots]);
+
+  const isDoctorAvailable = useMemo(() => {
+    if (liveAvailability?.found && liveAvailability.date === appointmentDate) {
+      return liveAvailability.isAvailable;
+    }
+    return checkDoctorAvailability(selectedDoctor, appointmentDate, selectedBranch);
+  }, [liveAvailability, selectedDoctor, appointmentDate, selectedBranch]);
 
   const selectedDateDayName = useMemo(() => {
     if (!appointmentDate) return "";
@@ -500,18 +474,27 @@ function AppointmentWizardContent() {
     return FULL_DAYS[dateObj.getDay()];
   }, [appointmentDate]);
 
-  const doctorWorkingDaysList = useMemo(
-    () => getDoctorWorkingDays(selectedDoctor, selectedBranch),
-    [selectedDoctor, selectedBranch]
-  );
+  const doctorWorkingDaysSummary = useMemo(() => {
+    if (liveAvailability?.found && liveAvailability.scheduleSummary) {
+      return liveAvailability.scheduleSummary;
+    }
+    return getDoctorWorkingDaysSummary(selectedDoctor, selectedBranch);
+  }, [liveAvailability, selectedDoctor, selectedBranch]);
 
-  const doctorBranchTimings = useMemo(
-    () => getDoctorBranchTimings(selectedDoctor, selectedBranch),
-    [selectedDoctor, selectedBranch]
-  );
+  const doctorBranchTimings = useMemo(() => {
+    if (liveAvailability?.found && liveAvailability.timings) {
+      return liveAvailability.timings;
+    }
+    return getDoctorBranchTimings(selectedDoctor, selectedBranch);
+  }, [liveAvailability, selectedDoctor, selectedBranch]);
 
   const handleJumpToNextAvailableDate = () => {
-    const nextDate = findNextWorkingDate(selectedDoctor, appointmentDate, selectedBranch);
+    const apiNext = liveAvailability?.nextAvailableDates?.find((d) => d.date && d.date !== appointmentDate);
+    if (apiNext) {
+      setAppointmentDate(apiNext.date);
+      return;
+    }
+    const nextDate = findNextWorkingDate(selectedDoctor, appointmentDate, selectedBranch, 65);
     setAppointmentDate(nextDate);
   };
 
@@ -615,6 +598,9 @@ function AppointmentWizardContent() {
         });
 
         if (!data?.ok) {
+          if (data?.status === 409 || data?.status === 400) {
+            setAvailabilityRefreshTick((n) => n + 1);
+          }
           const errMsg =
             data?.errors?.map((errItem: any) => `${errItem.field}: ${errItem.message}`).join(" ") ||
             data?.message ||
@@ -1241,7 +1227,7 @@ function AppointmentWizardContent() {
                                     <span className="doc-card-qual">{doc.qualification}</span>
                                     <span className="doc-card-spec">{doc.specialty}</span>
                                     <span className="doc-card-days" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                                      <Calendar size={12} /> Days: {getDoctorWorkingDays(doc, selectedBranch).join(", ")}
+                                      <Calendar size={12} /> Days: {getDoctorWorkingDaysSummary(doc, selectedBranch)}
                                       {getDoctorBranchTimings(doc, selectedBranch) ? ` (${getDoctorBranchTimings(doc, selectedBranch)})` : ""}
                                     </span>
                                   </div>
@@ -1430,7 +1416,11 @@ function AppointmentWizardContent() {
                       {/* Doctor Availability Indicator ONLY for Doctor Mode */}
                       {bookingMode === "DOCTOR" && (
                         <div style={{ marginTop: "10px" }}>
-                          {isDoctorAvailable ? (
+                          {isCheckingAvailability ? (
+                            <div style={{ fontSize: "12px", color: "#6b5a3e", padding: "8px 4px" }}>
+                              Checking live doctor schedule &amp; available slots...
+                            </div>
+                          ) : isDoctorAvailable ? (
                             <div
                               style={{
                                 display: "flex",
@@ -1447,7 +1437,9 @@ function AppointmentWizardContent() {
                             >
                               <Check size={16} color="#047857" style={{ flexShrink: 0 }} />
                               <span>
-                                {selectedDoctor?.name} is <strong style={{ color: "#047857" }}>AVAILABLE</strong> on {selectedDateDayName}s at {selectedBranch?.name}
+                                {liveAvailability?.reason
+                                  ? liveAvailability.reason
+                                  : `${selectedDoctor?.name} is AVAILABLE on ${selectedDateDayName}s at ${selectedBranch?.name}`}
                                 {doctorBranchTimings ? ` (${doctorBranchTimings})` : ""}.
                               </span>
                             </div>
@@ -1467,17 +1459,17 @@ function AppointmentWizardContent() {
                               <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "13px", color: "#84531e" }}>
                                 <AlertTriangle size={16} color="#d97706" style={{ flexShrink: 0 }} />
                                 <span>
-                                  {selectedDoctor?.name} does NOT conduct OPD consultations on {selectedDateDayName}s.
+                                  {liveAvailability?.reason || `${selectedDoctor?.name} does NOT conduct OPD consultations on ${selectedDateDayName}, ${appointmentDate}.`}
                                 </span>
                               </div>
                               <p style={{ margin: 0, fontSize: "12px", color: "#6b5a3e" }}>
-                                Working Days for this branch:{" "}
+                                Scheduled Days for this branch:{" "}
                                 <strong style={{ color: "#9a6528" }}>
-                                  {doctorWorkingDaysList.join(", ")}
+                                  {doctorWorkingDaysSummary}
                                   {doctorBranchTimings ? ` (${doctorBranchTimings})` : ""}
                                 </strong>
                               </p>
-                              <div>
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
                                 <button
                                   type="button"
                                   onClick={handleJumpToNextAvailableDate}
@@ -1501,6 +1493,26 @@ function AppointmentWizardContent() {
                                   <span>Jump to Next Available Working Day</span>
                                   <ArrowRight size={14} />
                                 </button>
+                                {liveAvailability?.nextAvailableDates &&
+                                  liveAvailability.nextAvailableDates.slice(0, 3).map((nd) => (
+                                    <button
+                                      key={nd.date}
+                                      type="button"
+                                      onClick={() => setAppointmentDate(nd.date)}
+                                      style={{
+                                        padding: "6px 12px",
+                                        fontSize: "11px",
+                                        fontWeight: 600,
+                                        borderRadius: "9999px",
+                                        border: "1px solid rgba(154, 101, 40, 0.35)",
+                                        background: "#ffffff",
+                                        color: "#7a4e1d",
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      {nd.label}
+                                    </button>
+                                  ))}
                               </div>
                             </div>
                           )}
@@ -1511,30 +1523,31 @@ function AppointmentWizardContent() {
                     {/* Time Slot Selection */}
                     {bookingMode === "DOCTOR" ? (
                       <div className="form-group-luxury">
-                        {(() => {
-                          const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch);
-                          const slotsToShow = branchSlots.length > 0 ? branchSlots : defaultTimeSlots;
-                          return (
-                            <>
-                              <label className="input-label-luxury">
-                                Available Time Slots ({selectedDateDayName}):
-                              </label>
-                              <div className="apt-time-slots-grid">
-                                {slotsToShow.map((slot) => (
-                                  <button
-                                    type="button"
-                                    key={slot.id}
-                                    className={`apt-slot-btn ${selectedSlot?.id === slot.id || selectedSlot?.label === slot.label ? "active" : ""}`}
-                                    onClick={() => setSelectedSlotId(slot.id)}
-                                  >
-                                    <span className="slot-t">{slot.label}</span>
-                                    <span className="slot-p">{slot.period}</span>
-                                  </button>
-                                ))}
-                              </div>
-                            </>
-                          );
-                        })()}
+                        <label className="input-label-luxury">
+                          Available Time Slots ({selectedDateDayName}):
+                        </label>
+                        {effectiveDoctorSlots.every((s) => s.isBooked) ? (
+                          <div style={{ fontSize: "12.5px", color: "#991b1b", fontWeight: 600, padding: "10px 14px", borderRadius: "10px", background: "#fef2f2", border: "1px solid #fecaca" }}>
+                            All time slots on {appointmentDate} are currently booked. Please pick another available date.
+                          </div>
+                        ) : (
+                          <div className="apt-time-slots-grid">
+                            {effectiveDoctorSlots.map((slot) => (
+                              <button
+                                type="button"
+                                key={slot.id}
+                                disabled={slot.isBooked}
+                                title={slot.isBooked ? "Already booked" : `Select ${slot.label}`}
+                                className={`apt-slot-btn ${!slot.isBooked && (selectedSlot?.id === slot.id || selectedSlot?.label === slot.label) ? "active" : ""}`}
+                                style={slot.isBooked ? { opacity: 0.45, cursor: "not-allowed", textDecoration: "line-through" } : undefined}
+                                onClick={() => !slot.isBooked && setSelectedSlotId(slot.id)}
+                              >
+                                <span className="slot-t">{slot.label}</span>
+                                <span className="slot-p">{slot.isBooked ? "Booked" : slot.period}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ) : bookingMode === "PACKAGE" ? (
                       <div className="form-group-luxury">
@@ -1686,8 +1699,8 @@ function AppointmentWizardContent() {
                     </button>
                     <button
                       type="submit"
-                      disabled={isSubmitting || (bookingMode === "DOCTOR" && !isDoctorAvailable)}
-                      className={`btn btn-primary btn-submit-final ${bookingMode === "DOCTOR" && !isDoctorAvailable ? "opacity-50 cursor-not-allowed" : ""}`}
+                      disabled={isSubmitting || (bookingMode === "DOCTOR" && (!isDoctorAvailable || Boolean(selectedSlot && "isBooked" in selectedSlot && selectedSlot.isBooked)))}
+                      className={`btn btn-primary btn-submit-final ${bookingMode === "DOCTOR" && (!isDoctorAvailable || Boolean(selectedSlot && "isBooked" in selectedSlot && selectedSlot.isBooked)) ? "opacity-50 cursor-not-allowed" : ""}`}
                       style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                     >
                       <span>

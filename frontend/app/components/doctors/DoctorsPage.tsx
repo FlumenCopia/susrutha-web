@@ -14,6 +14,7 @@ import { DoctorQuickViewModal } from "./DoctorQuickViewModal";
 import { DoctorsStatsBanner } from "./DoctorsStatsBanner";
 import { DoctorsCTA } from "./DoctorsCTA";
 import { getPublicDoctors, getPublicDepartments, getPublicBranches, getImageDisplayUrl } from "@/app/services/api";
+import { formatAvailabilityEntryText } from "@/app/lib/schedule";
 
 function normalizeDoctorRecords(rawDocs: any[]): DoctorItem[] {
   const cleanDocs = Array.isArray(rawDocs)
@@ -78,13 +79,7 @@ function normalizeDoctorRecords(rawDocs: any[]): DoctorItem[] {
         : ["kattakada"],
       availableDays: Array.isArray(d.availability)
         ? d.availability
-            .map((a: any) => {
-              if (typeof a === "string") return a;
-              const prefix = a.branchName ? `${a.branchName}: ` : "";
-              const daysStr = Array.isArray(a.days) ? a.days.join(", ") : "";
-              const timing = a.timings ? ` (${a.timings})` : "";
-              return `${prefix}${daysStr}${timing}`.trim();
-            })
+            .map((a: any) => formatAvailabilityEntryText(a, true))
             .filter(Boolean)
         : [],
       languages: d.languagesSpoken || ["English", "Malayalam"],

@@ -7,6 +7,10 @@ import { BranchesTrustPanel } from "@/app/components/branches/BranchesTrustPanel
 import { BranchesCTA } from "@/app/components/branches/BranchesCTA";
 import { buildRouteMetadata, HOSPITAL_NAP } from "@/app/lib/seo";
 import { generateBranchPageSchema, generateFAQPageSchema } from "@/app/utils/jsonLd";
+import { getPublicBranches, getPublicDoctorsByDepartment } from "@/app/services/api";
+import { findDoctorBranchAvailability, formatScheduleDaysSummary } from "@/app/lib/schedule";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildRouteMetadata({
   title: "Best 40-Bed Ayurvedic Hospital in Kattakada, Thiruvananthapuram | Susrutha Kerala",
@@ -44,7 +48,14 @@ const kattakadaFaqs = [
   },
 ];
 
-export default function KattakadaBranchPage() {
+export default async function KattakadaBranchPage() {
+  const [branchDoctors, allBranches] = await Promise.all([
+    getPublicDoctorsByDepartment("all", "KTK"),
+    getPublicBranches(),
+  ]);
+  const liveBranch = Array.isArray(allBranches)
+    ? allBranches.find((b: any) => String(b.code || "").toUpperCase() === "KTK")
+    : null;
   const branchSchema = generateBranchPageSchema("kattakada");
   const faqSchema = generateFAQPageSchema(kattakadaFaqs);
 
@@ -109,7 +120,7 @@ export default function KattakadaBranchPage() {
 
                 <div className="branch-location-meta" style={{ margin: "1.5rem 0" }}>
                   <span>
-                    <strong>Care:</strong> {HOSPITAL_NAP.kattakada.hours}
+                    <strong>Care:</strong> {liveBranch?.opdTimings ? `24x7 Inpatient | OPD: ${liveBranch.opdTimings}` : HOSPITAL_NAP.kattakada.hours}
                   </span>
                   <a href="tel:04712291027">
                     <strong>Hospital Line:</strong> {HOSPITAL_NAP.kattakada.landline}
@@ -138,24 +149,45 @@ export default function KattakadaBranchPage() {
                     Senior Consultant Physicians:
                   </h3>
                   <ul style={{ listStyle: "disc", paddingLeft: "1.25rem", color: "#4a5568", lineHeight: "1.8" }}>
-                    <li>
-                      <Link href="/doctors/dr-krishnakumar-k" style={{ color: "inherit", fontWeight: 700 }}>
-                        Dr. Krishnakumar K., MD (Ayur)
-                      </Link>{" "}
-                      &mdash; Chief Physician (Spine Care, Panchakarma &amp; Kayachikitsa) &middot; Sunday: 9:30 AM &ndash; 3:00 PM
-                    </li>
-                    <li>
-                      <Link href="/doctors/dr-sreeja-krishna-s" style={{ color: "inherit", fontWeight: 700 }}>
-                        Dr. Sreeja Krishna S., BAMS
-                      </Link>{" "}
-                      &mdash; Senior Physician (General &amp; Lifestyle Medicine) &middot; Tuesday, Thursday, Saturday: 9:30 AM &ndash; 5:30 PM
-                    </li>
-                    <li>
-                      <Link href="/doctors/dr-priyanka-r" style={{ color: "inherit", fontWeight: 700 }}>
-                        Dr. Priyanka R., BAMS, MS (Ayur)
-                      </Link>{" "}
-                      &mdash; Ayurvedic Gynaecologist &amp; Obstetrician
-                    </li>
+                    {Array.isArray(branchDoctors) && branchDoctors.length > 0 ? (
+                      branchDoctors.map((doc: any) => {
+                        const branchAvail = findDoctorBranchAvailability(doc, liveBranch || "KTK");
+                        const summary = branchAvail ? formatScheduleDaysSummary(branchAvail) : "";
+                        const timing = branchAvail?.timings || "";
+                        const schedulePart = [summary, timing].filter(Boolean).join(" · ");
+                        return (
+                          <li key={doc._id || doc.slug}>
+                            <Link href={`/doctors/${doc.slug}`} style={{ color: "inherit", fontWeight: 700 }}>
+                              {doc.name}
+                              {doc.qualifications ? `, ${doc.qualifications}` : ""}
+                            </Link>
+                            {doc.designation ? ` — ${doc.designation}` : ""}
+                            {schedulePart ? ` · ${schedulePart}` : ""}
+                          </li>
+                        );
+                      })
+                    ) : (
+                      <>
+                        <li>
+                          <Link href="/doctors/dr-krishnakumar-k" style={{ color: "inherit", fontWeight: 700 }}>
+                            Dr. Krishnakumar K., MD (Ayur)
+                          </Link>{" "}
+                          &mdash; Chief Physician (Spine Care, Panchakarma &amp; Kayachikitsa)
+                        </li>
+                        <li>
+                          <Link href="/doctors/dr-sreeja-krishna" style={{ color: "inherit", fontWeight: 700 }}>
+                            Dr. Sreeja Krishna S., BAMS
+                          </Link>{" "}
+                          &mdash; Senior Physician (General &amp; Lifestyle Medicine)
+                        </li>
+                        <li>
+                          <Link href="/doctors/dr-priyanka-r" style={{ color: "inherit", fontWeight: 700 }}>
+                            Dr. Priyanka R., BAMS, MS (Ayur)
+                          </Link>{" "}
+                          &mdash; Ayurvedic Gynaecologist &amp; Obstetrician
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </div>
 

@@ -56,17 +56,17 @@ export const doctors = [
   {
     name: "Dr. Krishnakumar K.",
     role: "MD (Ayur)",
-    availability: "Kattakada: Sun (9:30 AM - 3:00 PM)",
+    availability: "Kattakada & Kowdiar (Check live booking schedule)",
   },
   {
     name: "Dr. Sreeja Krishna S.",
     role: "BAMS, MBA Hospital Management",
-    availability: "Kattakada: Tue, Thu, Sat (9:30 AM - 5:30 PM)",
+    availability: "Kattakada & Kowdiar (Check live booking schedule)",
   },
   {
     name: "Dr. Priyanka R.",
     role: "BAMS, MS (Ayur), Ayurvedic Gynaecologist & Obstetrician",
-    availability: "Sun, Mon, Wed, Fri",
+    availability: "Kattakada & Kowdiar (Check live booking schedule)",
   },
 ];
 
