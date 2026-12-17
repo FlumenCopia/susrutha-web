@@ -1,26 +1,25 @@
 import Image from "next/image";
 import { AyurVillageIcon } from "./AyurVillageIcon";
-import { getImageDisplayUrl } from "@/app/services/api";
 
 const ayurVillageIdealFor = [
-  { icon: "lotus", title: "Long-term Panchakarma Detox Patients", image: getImageDisplayUrl("/uploads/treatment-panchakarma.webp") },
-  { icon: "leaf", title: "Post-illness Convalescence & Rejuvenation", image: getImageDisplayUrl("/uploads/resort_room1.webp") },
-  { icon: "lotus", title: "Stress Recovery & Mindful Relaxation", image: getImageDisplayUrl("/uploads/facility_yoga.webp") },
+  { icon: "lotus", title: "Long-term Panchakarma Detox Patients", image: "/images/treatment-panchakarma.webp" },
+  { icon: "leaf", title: "Post-illness Convalescence & Rejuvenation", image: "/images/village_feature_nature.jpg" },
+  { icon: "lotus", title: "Stress Recovery & Mindful Relaxation", image: "/images/about-purpose-mission-bowl.webp" },
 ];
 
 export function AyurVillageIdealFor() {
   return (
     <section className="ayur-village-ideal">
       <Image
-        src={getImageDisplayUrl("/uploads/pub_asotra.webp")}
+        src="/images/ayurveda-hospital-garden.webp"
         alt="Ayurvedic therapy vessels and serene retreat"
         fill
-        unoptimized
         sizes="100vw"
+        style={{ objectFit: "cover" }}
       />
       <div>
-        <h2>
-          Who thrives at the <em>Gramam</em>
+        <h2 className="ayur-village-ideal-title" style={{ color: "#ffffff", textShadow: "0 3px 16px rgba(0, 0, 0, 0.85)" }}>
+          Who thrives at the <em style={{ color: "#e5be75", textShadow: "0 2px 10px rgba(0, 0, 0, 0.8)" }}>Gramam</em>
         </h2>
       </div>
       <div className="ayur-village-ideal-grid">
@@ -32,11 +31,12 @@ export function AyurVillageIdealFor() {
                 alt={item.title}
                 width={52}
                 height={52}
-                unoptimized
                 style={{ objectFit: "cover", width: "100%", height: "100%", borderRadius: "50%" }}
               />
             </div>
-            <h3>{item.title}</h3>
+            <h3 className="ayur-village-ideal-item-title" style={{ color: "#ffffff", textShadow: "0 2px 8px rgba(0, 0, 0, 0.85)" }}>
+              {item.title}
+            </h3>
           </article>
         ))}
       </div>

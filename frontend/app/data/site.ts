@@ -1,9 +1,9 @@
 export const siteConfig = {
   name: "Susrutha Ayurveda",
   tagline: "Institute of Ayurvedic Sciences and Panchakarma Hospital",
-  phone: "+91 9645 555 888",
+  phone: "+91 96566 56736",
   registrationPhone: "0471-2291027",
-  email: "info@susruthaayurveda.com",
+  email: "susruthaayurveda@gmail.com",
   address: "Opposite Christian College, Kattakada, Thiruvananthapuram",
 };
 
@@ -35,8 +35,8 @@ export const navigation = [
     label: "Branches",
     href: "/branches",
     children: [
-      { label: "Kattakada Hospital", href: "/branches/kattakada" },
-      { label: "Kowdiar OP Outlet", href: "/branches/kowdiar" },
+      { label: "Kattakada Hospital", href: "/branches#kattakada" },
+      { label: "Kowdiar OP Outlet", href: "/branches#kowdiar" },
       { label: "Ayurveda Village", href: "/ayurveda-village" },
     ],
   },
@@ -56,17 +56,17 @@ export const doctors = [
   {
     name: "Dr. Krishnakumar K.",
     role: "MD (Ayur)",
-    availability: "On appointment",
+    availability: "Kattakada & Kowdiar (Check live booking schedule)",
   },
   {
     name: "Dr. Sreeja Krishna S.",
     role: "BAMS, MBA Hospital Management",
-    availability: "Tue, Thu, Sat",
+    availability: "Kattakada & Kowdiar (Check live booking schedule)",
   },
   {
     name: "Dr. Priyanka R.",
     role: "BAMS, MS (Ayur), Ayurvedic Gynaecologist & Obstetrician",
-    availability: "Sun, Mon, Wed, Fri",
+    availability: "Kattakada & Kowdiar (Check live booking schedule)",
   },
 ];
 
@@ -86,14 +86,14 @@ export const footerLinks = [
       { label: "Book Appointment", href: "/appointment" },
       { label: "Package Enquiry", href: "/packages" },
       { label: "FAQ", href: "/faq" },
-      { label: "Feedback", href: "/feedback" },
+      { label: "Testimonials", href: "/testimonials" },
     ],
   },
   {
     title: "Branches",
     links: [
-      { label: "Kattakada", href: "/branches/kattakada" },
-      { label: "Kowdiar", href: "/branches/kowdiar" },
+      { label: "Kattakada Hospital", href: "/branches/kattakada" },
+      { label: "Kowdiar Clinic", href: "/branches/kowdiar" },
       { label: "Ayurveda Village", href: "/ayurveda-village" },
     ],
   },

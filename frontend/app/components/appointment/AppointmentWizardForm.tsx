@@ -32,102 +32,34 @@ import {
   getPublicDepartments,
   getPublicPackages,
   getPublicTreatments,
-  getImageDisplayUrl
+  getPublicAppointmentAvailability,
+  getImageDisplayUrl,
+  submitAppointmentBooking,
+  submitContactEnquiry
 } from "../../services/api";
+import {
+  FULL_DAYS,
+  checkDoctorAvailability,
+  findNextWorkingDate,
+  getDoctorBranchTimeSlots,
+  getDoctorBranchTimings,
+  getDoctorWorkingDaysSummary,
+} from "../../lib/schedule";
 
 const defaultTimeSlots = [
-  { id: "slot-1", label: "09:00 AM", period: "Morning" },
-  { id: "slot-2", label: "09:30 AM", period: "Morning" },
-  { id: "slot-3", label: "10:00 AM", period: "Morning" },
-  { id: "slot-4", label: "10:30 AM", period: "Morning" },
-  { id: "slot-5", label: "11:00 AM", period: "Morning" },
-  { id: "slot-6", label: "11:30 AM", period: "Morning" },
-  { id: "slot-7", label: "02:00 PM", period: "Afternoon" },
-  { id: "slot-8", label: "02:30 PM", period: "Afternoon" },
-  { id: "slot-9", label: "03:00 PM", period: "Afternoon" },
-  { id: "slot-10", label: "03:30 PM", period: "Afternoon" },
-  { id: "slot-11", label: "04:00 PM", period: "Evening" },
-  { id: "slot-12", label: "04:30 PM", period: "Evening" },
+  { id: "slot-1", label: "09:00 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-2", label: "09:30 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-3", label: "10:00 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-4", label: "10:30 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-5", label: "11:00 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-6", label: "11:30 AM", period: "Morning", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-7", label: "02:00 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-8", label: "02:30 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-9", label: "03:00 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-10", label: "03:30 PM", period: "Afternoon", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-11", label: "04:00 PM", period: "Evening", isBooked: false, status: "AVAILABLE" },
+  { id: "slot-12", label: "04:30 PM", period: "Evening", isBooked: false, status: "AVAILABLE" },
 ];
-
-const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-function getDoctorWorkingDays(doc: any, branchId?: string): string[] {
-  if (!doc) return SHORT_DAYS;
-
-  if (Array.isArray(doc.availability) && doc.availability.length > 0) {
-    const branchEntry = doc.availability.find(
-      (a: any) =>
-        a.branchId === branchId ||
-        (typeof a.branchId === "object" && a.branchId?._id === branchId)
-    ) || doc.availability[0];
-
-    if (branchEntry && Array.isArray(branchEntry.days) && branchEntry.days.length > 0) {
-      return branchEntry.days.map((d: string) => d.slice(0, 3));
-    }
-  }
-
-  if (Array.isArray(doc.availableDays) && doc.availableDays.length > 0) {
-    const days: string[] = [];
-    doc.availableDays.forEach((d: string) => {
-      if (d === "Daily" || d === "All Days") days.push(...SHORT_DAYS);
-      else if (d === "Except Sunday") days.push("Mon", "Tue", "Wed", "Thu", "Fri", "Sat");
-      else days.push(d.slice(0, 3));
-    });
-    return Array.from(new Set(days));
-  }
-
-  return SHORT_DAYS;
-}
-
-function checkDoctorAvailability(doc: any, dateStr: string, branchId?: string): boolean {
-  if (!dateStr || !doc) return true;
-  const dateObj = new Date(dateStr + "T00:00:00");
-  const dayName = SHORT_DAYS[dateObj.getDay()];
-  const workingDays = getDoctorWorkingDays(doc, branchId);
-  return workingDays.some((w) => w.toLowerCase().startsWith(dayName.toLowerCase()));
-}
-
-function formatDateToYYYYMMDD(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function findNextWorkingDate(doc: any, dateStr: string, branchId?: string): string {
-  if (!dateStr) return formatDateToYYYYMMDD(new Date());
-  let curr = new Date(dateStr + "T00:00:00");
-  for (let i = 1; i <= 14; i++) {
-    curr.setDate(curr.getDate() + 1);
-    const dayName = SHORT_DAYS[curr.getDay()];
-    const workingDays = getDoctorWorkingDays(doc, branchId);
-    if (workingDays.some((w) => w.toLowerCase().startsWith(dayName.toLowerCase()))) {
-      return formatDateToYYYYMMDD(curr);
-    }
-  }
-  return dateStr;
-}
-
-function getDoctorBranchTimeSlots(doc: any, branchId?: string): { id: string; label: string; period: string }[] {
-  if (!doc || !Array.isArray(doc.availability) || doc.availability.length === 0) return [];
-
-  const branchEntry =
-    doc.availability.find(
-      (a: any) =>
-        a.branchId === branchId ||
-        (typeof a.branchId === "object" && (a.branchId?._id === branchId || String(a.branchId?._id) === String(branchId)))
-    ) || doc.availability[0];
-
-  if (!branchEntry || !Array.isArray(branchEntry.timeSlots) || branchEntry.timeSlots.length === 0) return [];
-
-  return branchEntry.timeSlots.map((slot: string, idx: number) => {
-    const upper = slot.toUpperCase();
-    const period = upper.includes("AM") ? "Morning" : upper.includes("PM") ? upper.includes("07") || upper.includes("08") ? "Evening" : "Afternoon" : "";
-    return { id: `branch-slot-${idx}`, label: slot, period };
-  });
-}
 
 function AppointmentWizardContent() {
   const searchParams = useSearchParams();
@@ -155,7 +87,7 @@ function AppointmentWizardContent() {
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
-  const [selectedSpecialtyId, setSelectedSpecialtyId] = useState<string>("");
+  const [selectedSpecialtyId, setSelectedSpecialtyId] = useState<string>("all");
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>("");
   const [selectedPackageId, setSelectedPackageId] = useState<string>("");
   const [selectedTreatmentId, setSelectedTreatmentId] = useState<string>("");
@@ -180,7 +112,20 @@ function AppointmentWizardContent() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingReference, setBookingReference] = useState("");
+  const [liveAvailability, setLiveAvailability] = useState<{
+    found?: boolean;
+    date?: string;
+    isAvailable: boolean;
+    reason?: string;
+    scheduleSummary?: string;
+    timings?: string;
+    slots?: Array<{ time: string; period: string; isBooked: boolean; status: string }>;
+    nextAvailableDates?: Array<{ date: string; dayName: string; timings: string; label: string }>;
+  } | null>(null);
+  const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
+  const [availabilityRefreshTick, setAvailabilityRefreshTick] = useState(0);
 
   // Load Live Doctors, Branches, Departments, Packages & Treatments from Backend API
   useEffect(() => {
@@ -193,6 +138,30 @@ function AppointmentWizardContent() {
           getPublicPackages(),
           getPublicTreatments(),
         ]);
+
+        let initialBranchCode = "kattakada";
+        if (Array.isArray(apiBranches) && apiBranches.length > 0) {
+          const mappedBranches = apiBranches.map((b: any) => ({
+            id: b.code ? b.code.toLowerCase() : (b._id || b.id),
+            _id: b._id || b.id,
+            code: b.code || (b.id ? b.id.toUpperCase() : ""),
+            name: b.name,
+            type: b.type || "Inpatient & Outpatient Center",
+            address: typeof b.address === "object" ? `${b.address.street}, ${b.address.city}` : (b.address || ""),
+            phone: (Array.isArray(b.contact?.phone) && b.contact.phone[0]) ? b.contact.phone[0] : (b.phone || ""),
+            timing: b.opdTimings || "09:00 AM - 07:00 PM",
+            image: getImageDisplayUrl(b.coverImage || "/images/ayurveda-hospital-garden.webp"),
+            features: b.features || [],
+          }));
+          setBranches(mappedBranches);
+
+          const matchBranch = branchQuery
+            ? mappedBranches.find((b: any) => b.id === branchQuery.toLowerCase() || b._id === branchQuery || b.name?.toLowerCase().includes(branchQuery.toLowerCase()))
+            : mappedBranches[0];
+          const activeBranch = matchBranch || mappedBranches[0];
+          initialBranchCode = activeBranch.code || activeBranch.id;
+          setSelectedBranchId(activeBranch.id);
+        }
 
         if (Array.isArray(apiDocs) && apiDocs.length > 0) {
           const mappedDocs = apiDocs.map((d: any) => ({
@@ -208,33 +177,26 @@ function AppointmentWizardContent() {
             avatar: getImageDisplayUrl(d.photo || d.photoUrl),
             availableDays: d.availability ? d.availability.flatMap((a: any) => a.days || []) : (d.availableDays || ["Daily"]),
             availability: d.availability,
+            assignedBranchIds: d.assignedBranchIds || [],
             location: d.assignedBranchIds ? d.assignedBranchIds.map((b: any) => b.name || b).join(" & ") : "Main Hospital",
             rating: d.rating || 4.9,
           }));
           setDoctors(mappedDocs);
-          setFilteredDoctors(mappedDocs);
-          setSelectedDoctorId((prev) => {
-            if (mappedDocs.some((d) => d.id === prev || d._id === prev || d.slug === prev)) return prev;
-            return mappedDocs[0].id;
-          });
-        }
 
-        if (Array.isArray(apiBranches) && apiBranches.length > 0) {
-          const mappedBranches = apiBranches.map((b: any) => ({
-            id: b.code ? b.code.toLowerCase() : (b._id || b.id),
-            _id: b._id || b.id,
-            name: b.name,
-            type: b.type || "Inpatient & Outpatient Center",
-            address: typeof b.address === "object" ? `${b.address.street}, ${b.address.city}` : (b.address || ""),
-            phone: Array.isArray(b.contact?.phone) ? b.contact.phone[0] : (b.phone || "+91 94470 03191"),
-            timing: b.opdTimings || "09:00 AM - 07:00 PM",
-            image: getImageDisplayUrl(b.coverImage || "/images/kattakada-branch-hero.webp"),
-            features: b.features || [],
-          }));
-          setBranches(mappedBranches);
-          setSelectedBranchId((prev) => {
-            if (mappedBranches.some((b) => b.id === prev || b._id === prev)) return prev;
-            return mappedBranches[0].id;
+          const branchUpper = (initialBranchCode || "kattakada").toUpperCase();
+          const branchSpecificDocs = mappedDocs.filter((d: any) => {
+            if (!d.assignedBranchIds || !Array.isArray(d.assignedBranchIds) || d.assignedBranchIds.length === 0) return true;
+            return d.assignedBranchIds.some((b: any) => {
+              const bCode = typeof b === "string" ? b.toUpperCase() : (b.code || b._id || "").toUpperCase();
+              return bCode === branchUpper || bCode.includes(branchUpper);
+            });
+          });
+
+          const initialDocs = branchSpecificDocs.length > 0 ? branchSpecificDocs : mappedDocs;
+          setFilteredDoctors(initialDocs);
+          setSelectedDoctorId((prev) => {
+            if (initialDocs.some((d: any) => d.id === prev || d._id === prev || d.slug === prev)) return prev;
+            return initialDocs[0]?.id || mappedDocs[0].id;
           });
         }
 
@@ -303,13 +265,18 @@ function AppointmentWizardContent() {
 
   // When selected specialty/department OR branch changes, fetch matching doctors from backend
   useEffect(() => {
-    if (!selectedSpecialtyId) return;
-    const dept = specialties.find((s) => s.id === selectedSpecialtyId || s.slug === selectedSpecialtyId);
-    const deptSlug = dept?.slug || selectedSpecialtyId;
-    const branchCode = selectedBranchId ? selectedBranchId.toUpperCase() : undefined;
+    if (!selectedBranchId && branches.length > 0) return;
+
+    const specId = selectedSpecialtyId || "all";
+    const dept = specialties.find((s) => s.id === specId || s.slug === specId);
+    const deptSlug = (specId && specId !== "all") ? (dept?.slug || specId) : "all";
+
+    const currentBranch = branches.find((b) => b.id === selectedBranchId || b._id === selectedBranchId);
+    const branchCode = currentBranch?.code || currentBranch?.id || selectedBranchId;
+    const formattedBranchCode = branchCode ? branchCode.toUpperCase() : undefined;
 
     setIsDoctorLoading(true);
-    getPublicDoctorsByDepartment(deptSlug, branchCode)
+    getPublicDoctorsByDepartment(deptSlug, formattedBranchCode)
       .then((docs: any) => {
         if (Array.isArray(docs) && docs.length > 0) {
           const mapped = docs.map((d: any) => ({
@@ -331,16 +298,30 @@ function AppointmentWizardContent() {
           }));
           setFilteredDoctors(mapped);
           setSelectedDoctorId((prev) => {
-            if (mapped.some((d) => d.id === prev || d._id === prev)) return prev;
+            if (mapped.some((d) => d.id === prev || d._id === prev || d.slug === prev)) return prev;
             return mapped[0].id;
           });
         } else {
           setFilteredDoctors([]);
         }
       })
-      .catch(() => setFilteredDoctors(doctors))
+      .catch(() => {
+        if (selectedBranchId && doctors.length > 0) {
+          const bCodeUpper = (formattedBranchCode || selectedBranchId || "").toUpperCase();
+          const localFiltered = doctors.filter((d: any) => {
+            if (!d.assignedBranchIds || !Array.isArray(d.assignedBranchIds) || d.assignedBranchIds.length === 0) return true;
+            return d.assignedBranchIds.some((b: any) => {
+              const code = typeof b === "string" ? b.toUpperCase() : (b.code || b._id || "").toUpperCase();
+              return code === bCodeUpper || code.includes(bCodeUpper);
+            });
+          });
+          setFilteredDoctors(localFiltered.length > 0 ? localFiltered : doctors);
+        } else {
+          setFilteredDoctors(doctors);
+        }
+      })
       .finally(() => setIsDoctorLoading(false));
-  }, [selectedSpecialtyId, selectedBranchId, specialties]);
+  }, [selectedSpecialtyId, selectedBranchId, specialties, branches, doctors]);
 
   // Handle URL Search Params Auto-Selection
   useEffect(() => {
@@ -386,8 +367,13 @@ function AppointmentWizardContent() {
   );
 
   const selectedDoctor = useMemo(
-    () => doctors.find((d) => d.id === selectedDoctorId || d._id === selectedDoctorId || d.slug === selectedDoctorId) || doctors[0] || null,
-    [doctors, selectedDoctorId]
+    () =>
+      filteredDoctors.find((d) => d.id === selectedDoctorId || d._id === selectedDoctorId || d.slug === selectedDoctorId) ||
+      filteredDoctors[0] ||
+      doctors.find((d) => d.id === selectedDoctorId || d._id === selectedDoctorId || d.slug === selectedDoctorId) ||
+      doctors[0] ||
+      null,
+    [filteredDoctors, doctors, selectedDoctorId]
   );
 
   const selectedPackage = useMemo(
@@ -400,19 +386,87 @@ function AppointmentWizardContent() {
     [treatments, selectedTreatmentId]
   );
 
-  const selectedSlot = useMemo(() => {
-    const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch?._id || selectedBranch?.id);
-    if (branchSlots.length > 0) {
-      const found = branchSlots.find((s) => s.id === selectedSlotId);
-      return found || branchSlots[0];
+  // Live backend check for doctor schedule & per-slot occupancy on chosen date
+  useEffect(() => {
+    if (bookingMode !== "DOCTOR" || !selectedBranch || !selectedDoctor || !appointmentDate) {
+      setLiveAvailability(null);
+      return;
     }
-    return defaultTimeSlots.find((t) => t.id === selectedSlotId) || defaultTimeSlots[0];
-  }, [selectedSlotId, selectedDoctor, selectedBranch]);
 
-  const isDoctorAvailable = useMemo(
-    () => checkDoctorAvailability(selectedDoctor, appointmentDate, selectedBranch?._id || selectedBranch?.id),
-    [selectedDoctor, appointmentDate, selectedBranch]
-  );
+    let active = true;
+    setIsCheckingAvailability(true);
+    getPublicAppointmentAvailability({
+      branchId: selectedBranch._id || selectedBranch.id,
+      branchCode: selectedBranch.code || selectedBranch.id,
+      doctorId: selectedDoctor._id || selectedDoctor.id,
+      doctorName: selectedDoctor.name,
+      date: appointmentDate,
+    })
+      .then((res) => {
+        if (!active) return;
+        setLiveAvailability(res);
+      })
+      .catch(() => {
+        if (active) setLiveAvailability(null);
+      })
+      .finally(() => {
+        if (active) setIsCheckingAvailability(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    bookingMode,
+    selectedBranch?._id,
+    selectedBranch?.code,
+    selectedBranch?.id,
+    selectedDoctor?._id,
+    selectedDoctor?.id,
+    selectedDoctor?.name,
+    appointmentDate,
+    availabilityRefreshTick,
+  ]);
+
+  const effectiveDoctorSlots = useMemo(() => {
+    if (liveAvailability?.found && Array.isArray(liveAvailability.slots) && liveAvailability.slots.length > 0) {
+      return liveAvailability.slots.map((s, idx) => ({
+        id: `live-slot-${idx}`,
+        label: s.time,
+        period: s.period,
+        isBooked: Boolean(s.isBooked),
+        status: s.status,
+      }));
+    }
+    const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch);
+    if (branchSlots.length > 0) {
+      return branchSlots.map((s) => ({ ...s, isBooked: false, status: "AVAILABLE" }));
+    }
+    return defaultTimeSlots;
+  }, [liveAvailability, selectedDoctor, selectedBranch]);
+
+  useEffect(() => {
+    if (bookingMode !== "DOCTOR" || effectiveDoctorSlots.length === 0) return;
+    const current = effectiveDoctorSlots.find((s) => s.id === selectedSlotId);
+    if (!current || current.isBooked) {
+      const firstOpen = effectiveDoctorSlots.find((s) => !s.isBooked) || effectiveDoctorSlots[0];
+      if (firstOpen && firstOpen.id !== selectedSlotId) {
+        setSelectedSlotId(firstOpen.id);
+      }
+    }
+  }, [bookingMode, effectiveDoctorSlots, selectedSlotId]);
+
+  const selectedSlot = useMemo(() => {
+    const found = effectiveDoctorSlots.find((s) => s.id === selectedSlotId);
+    return found || effectiveDoctorSlots.find((s) => !s.isBooked) || effectiveDoctorSlots[0];
+  }, [selectedSlotId, effectiveDoctorSlots]);
+
+  const isDoctorAvailable = useMemo(() => {
+    if (liveAvailability?.found && liveAvailability.date === appointmentDate) {
+      return liveAvailability.isAvailable;
+    }
+    return checkDoctorAvailability(selectedDoctor, appointmentDate, selectedBranch);
+  }, [liveAvailability, selectedDoctor, appointmentDate, selectedBranch]);
 
   const selectedDateDayName = useMemo(() => {
     if (!appointmentDate) return "";
@@ -420,13 +474,27 @@ function AppointmentWizardContent() {
     return FULL_DAYS[dateObj.getDay()];
   }, [appointmentDate]);
 
-  const doctorWorkingDaysList = useMemo(
-    () => getDoctorWorkingDays(selectedDoctor, selectedBranch?._id || selectedBranch?.id),
-    [selectedDoctor, selectedBranch]
-  );
+  const doctorWorkingDaysSummary = useMemo(() => {
+    if (liveAvailability?.found && liveAvailability.scheduleSummary) {
+      return liveAvailability.scheduleSummary;
+    }
+    return getDoctorWorkingDaysSummary(selectedDoctor, selectedBranch);
+  }, [liveAvailability, selectedDoctor, selectedBranch]);
+
+  const doctorBranchTimings = useMemo(() => {
+    if (liveAvailability?.found && liveAvailability.timings) {
+      return liveAvailability.timings;
+    }
+    return getDoctorBranchTimings(selectedDoctor, selectedBranch);
+  }, [liveAvailability, selectedDoctor, selectedBranch]);
 
   const handleJumpToNextAvailableDate = () => {
-    const nextDate = findNextWorkingDate(selectedDoctor, appointmentDate, selectedBranch?._id || selectedBranch?.id);
+    const apiNext = liveAvailability?.nextAvailableDates?.find((d) => d.date && d.date !== appointmentDate);
+    if (apiNext) {
+      setAppointmentDate(apiNext.date);
+      return;
+    }
+    const nextDate = findNextWorkingDate(selectedDoctor, appointmentDate, selectedBranch, 65);
     setAppointmentDate(nextDate);
   };
 
@@ -439,9 +507,9 @@ function AppointmentWizardContent() {
       setCurrentStep(2);
     } else if (currentStep === 2) {
       if (bookingMode === "DOCTOR") {
-        const isDoctorValid = doctors.some((d) => d.id === selectedDoctorId || d._id === selectedDoctorId || d.slug === selectedDoctorId);
-        if (!isDoctorValid && doctors.length > 0) {
-          setSelectedDoctorId(doctors[0].id);
+        const isDoctorValid = filteredDoctors.some((d) => d.id === selectedDoctorId || d._id === selectedDoctorId || d.slug === selectedDoctorId);
+        if (!isDoctorValid && filteredDoctors.length > 0) {
+          setSelectedDoctorId(filteredDoctors[0].id);
         }
       } else if (bookingMode === "PACKAGE") {
         if (!selectedPackageId && packages.length > 0) {
@@ -462,8 +530,9 @@ function AppointmentWizardContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!patientName || !patientPhone) {
-      alert("Please enter your full name and contact phone number.");
+    setSubmitError(null);
+    if (!patientName.trim() || !patientPhone.trim()) {
+      setSubmitError("Please enter your full name and contact phone number.");
       return;
     }
     setIsSubmitting(true);
@@ -471,95 +540,79 @@ function AppointmentWizardContent() {
     setBookingReference(refCode);
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1/public";
-
       if (bookingMode === "PACKAGE") {
-        const response = await fetch(`${apiBase}/contact`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: patientName,
-            phone: patientPhone,
-            email: patientEmail || undefined,
-            subject: `Care Package Booking: ${selectedPackage?.title || "Residential Care"}`,
-            leadType: "PACKAGE_BOOKING",
-            packageId: selectedPackage?._id || selectedPackage?.id,
-            branchId: selectedBranch?._id || selectedBranch?.id,
-            preferredDate: appointmentDate,
-            message: `Selected Duration: ${selectedDurationDays} Days Stay | Accommodation: ${selectedAccommodation} | Campus Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
-          }),
+        const data = await submitContactEnquiry({
+          name: patientName.trim(),
+          phone: patientPhone.trim(),
+          email: patientEmail.trim() || undefined,
+          subject: `Care Package Booking: ${selectedPackage?.title || "Residential Care"}`,
+          leadType: "PACKAGE_BOOKING",
+          packageId: selectedPackage?._id || selectedPackage?.id,
+          branchId: selectedBranch?._id || selectedBranch?.id,
+          preferredDate: appointmentDate,
+          message: `Selected Duration: ${selectedDurationDays} Days Stay | Accommodation: ${selectedAccommodation} | Campus Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
         });
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-          alert(`Package Lead Error: ${data?.message || "Submission failed"}`);
+        if (!data?.ok) {
+          setSubmitError(data?.message || "Package lead submission failed. Please try again.");
           return;
         }
         setIsSubmitted(true);
       } else if (bookingMode === "TREATMENT") {
-        const response = await fetch(`${apiBase}/contact`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: patientName,
-            phone: patientPhone,
-            email: patientEmail || undefined,
-            subject: `Therapy Reservation: ${selectedTreatment?.title || "Single Procedure"}`,
-            leadType: "SINGLE_TREATMENT",
-            treatmentId: selectedTreatment?._id || selectedTreatment?.id,
-            branchId: selectedBranch?._id || selectedBranch?.id,
-            preferredDate: appointmentDate,
-            preferredTimeSlot: selectedSlot?.label || "09:00 AM",
-            message: `Therapy Title: ${selectedTreatment?.title} | Session Time: ${selectedSlot?.label} | Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
-          }),
+        const data = await submitContactEnquiry({
+          name: patientName.trim(),
+          phone: patientPhone.trim(),
+          email: patientEmail.trim() || undefined,
+          subject: `Therapy Reservation: ${selectedTreatment?.title || "Single Procedure"}`,
+          leadType: "SINGLE_TREATMENT",
+          treatmentId: selectedTreatment?._id || selectedTreatment?.id,
+          branchId: selectedBranch?._id || selectedBranch?.id,
+          preferredDate: appointmentDate,
+          preferredTimeSlot: selectedSlot?.label || "09:00 AM",
+          message: `Therapy Title: ${selectedTreatment?.title} | Session Time: ${selectedSlot?.label} | Branch: ${selectedBranch?.name} | Patient Notes: ${healthConcern || "None"}`,
         });
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-          alert(`Therapy Lead Error: ${data?.message || "Submission failed"}`);
+        if (!data?.ok) {
+          setSubmitError(data?.message || "Therapy reservation failed. Please try again.");
           return;
         }
         setIsSubmitted(true);
       } else {
-        // DOCTOR OPD Appointment
-        const response = await fetch(`${apiBase}/appointment`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            bookingReference: refCode,
-            name: patientName,
-            phone: patientPhone,
-            email: patientEmail || undefined,
-            date: appointmentDate,
-            symptoms: healthConcern || undefined,
-            patientAge: patientAge ? parseInt(patientAge, 10) : undefined,
-            patientGender,
-            consultationMode: "IN_PERSON",
-            branchId: selectedBranch?._id || selectedBranch?.id,
-            branchName: selectedBranch?.name,
-            doctorId: selectedDoctor?._id || selectedDoctor?.id,
-            doctorName: selectedDoctor?.name,
-            specialty: selectedSpecialty?.title,
-            appointmentDate,
-            preferredTimeSlot: selectedSlot?.label || "10:00 AM",
-            timeSlot: selectedSlot?.label || "10:00 AM",
-            healthIssueDescription: healthConcern || undefined,
-          }),
+        const data = await submitAppointmentBooking({
+          bookingReference: refCode,
+          name: patientName.trim(),
+          phone: patientPhone.trim(),
+          email: patientEmail.trim() || undefined,
+          date: appointmentDate,
+          symptoms: healthConcern.trim() || undefined,
+          patientAge: patientAge ? parseInt(patientAge, 10) : undefined,
+          patientGender,
+          consultationMode: "IN_PERSON",
+          branchId: selectedBranch?._id || selectedBranch?.id,
+          branchName: selectedBranch?.name,
+          doctorId: selectedDoctor?._id || selectedDoctor?.id,
+          doctorName: selectedDoctor?.name,
+          specialty: selectedSpecialty?.title,
+          appointmentDate,
+          preferredTimeSlot: selectedSlot?.label || "10:00 AM",
+          timeSlot: selectedSlot?.label || "10:00 AM",
+          healthIssueDescription: healthConcern.trim() || undefined,
         });
 
-        const data = await response.json().catch(() => null);
-
-        if (!response.ok) {
+        if (!data?.ok) {
+          if (data?.status === 409 || data?.status === 400) {
+            setAvailabilityRefreshTick((n) => n + 1);
+          }
           const errMsg =
-            data?.errors?.map((e: any) => `${e.field}: ${e.message}`).join("\n") ||
+            data?.errors?.map((errItem: any) => `${errItem.field}: ${errItem.message}`).join(" ") ||
             data?.message ||
-            "Booking failed. Please try again.";
-          alert(`Booking Error:\n${errMsg}`);
+            "Booking failed. Please verify your details and try again.";
+          setSubmitError(errMsg);
           return;
         }
         setIsSubmitted(true);
       }
     } catch (err) {
       console.error("Booking submission error:", err);
-      alert("Network error. Please check your connection and try again.");
+      setSubmitError("Network error. Please check your connection or call +91 96566 56736.");
     } finally {
       setIsSubmitting(false);
     }
@@ -654,12 +707,12 @@ function AppointmentWizardContent() {
                 padding: "10px 14px",
                 borderRadius: "999px",
                 border: "none",
-                background: bookingMode === "DOCTOR" ? "linear-gradient(135deg, #b57a25 0%, #9a651e 100%)" : "transparent",
+                background: bookingMode === "DOCTOR" ? "linear-gradient(135deg, rgb(154, 101, 40) 0%, rgb(196, 146, 42) 100%)" : "transparent",
                 color: bookingMode === "DOCTOR" ? "#ffffff" : "#665544",
                 fontWeight: 700,
                 fontSize: "13px",
                 cursor: "pointer",
-                boxShadow: bookingMode === "DOCTOR" ? "0 4px 14px rgba(181, 122, 37, 0.3)" : "none",
+                boxShadow: bookingMode === "DOCTOR" ? "0 4px 14px rgba(154, 101, 40, 0.35)" : "none",
                 transition: "all 0.25s ease",
               }}
             >
@@ -679,12 +732,12 @@ function AppointmentWizardContent() {
                 padding: "10px 14px",
                 borderRadius: "999px",
                 border: "none",
-                background: bookingMode === "PACKAGE" ? "linear-gradient(135deg, #b57a25 0%, #9a651e 100%)" : "transparent",
+                background: bookingMode === "PACKAGE" ? "linear-gradient(135deg, rgb(154, 101, 40) 0%, rgb(196, 146, 42) 100%)" : "transparent",
                 color: bookingMode === "PACKAGE" ? "#ffffff" : "#665544",
                 fontWeight: 700,
                 fontSize: "13px",
                 cursor: "pointer",
-                boxShadow: bookingMode === "PACKAGE" ? "0 4px 14px rgba(181, 122, 37, 0.3)" : "none",
+                boxShadow: bookingMode === "PACKAGE" ? "0 4px 14px rgba(154, 101, 40, 0.35)" : "none",
                 transition: "all 0.25s ease",
               }}
             >
@@ -704,12 +757,12 @@ function AppointmentWizardContent() {
                 padding: "10px 14px",
                 borderRadius: "999px",
                 border: "none",
-                background: bookingMode === "TREATMENT" ? "linear-gradient(135deg, #b57a25 0%, #9a651e 100%)" : "transparent",
+                background: bookingMode === "TREATMENT" ? "linear-gradient(135deg, rgb(154, 101, 40) 0%, rgb(196, 146, 42) 100%)" : "transparent",
                 color: bookingMode === "TREATMENT" ? "#ffffff" : "#665544",
                 fontWeight: 700,
                 fontSize: "13px",
                 cursor: "pointer",
-                boxShadow: bookingMode === "TREATMENT" ? "0 4px 14px rgba(181, 122, 37, 0.3)" : "none",
+                boxShadow: bookingMode === "TREATMENT" ? "0 4px 14px rgba(154, 101, 40, 0.35)" : "none",
                 transition: "all 0.25s ease",
               }}
             >
@@ -761,7 +814,10 @@ function AppointmentWizardContent() {
                           <div
                             key={branch.id}
                             className={`apt-branch-card-option ${isSelected ? "active" : ""}`}
-                            onClick={() => setSelectedBranchId(branch.id)}
+                            onClick={() => {
+                              setSelectedBranchId(branch.id);
+                              setAutoSelectedMsg(null);
+                            }}
                           >
                             <div className="branch-card-thumb">
                               <Image src={branch.image} alt={branch.name} fill sizes="140px" />
@@ -893,9 +949,9 @@ function AppointmentWizardContent() {
                               <p style={{ fontSize: "12px", color: "#556655", lineHeight: "1.4", marginBottom: "10px" }}>
                                 {pkg.overview?.slice(0, 90) || pkg.subtitle || pkg.meta || "Physician-directed residential treatment program."}
                               </p>
-                              {pkg.startingPrice ? (
+                              {(pkg.startingPrice || pkg.price || pkg.durationOptions?.[0]?.price) ? (
                                 <span style={{ fontSize: "13px", fontWeight: 800, color: "#2d4d3a" }}>
-                                  Starts at ₹{pkg.startingPrice.toLocaleString("en-IN")}
+                                  Starts at ₹{(pkg.startingPrice || pkg.price || pkg.durationOptions?.[0]?.price).toLocaleString("en-IN")}
                                 </span>
                               ) : null}
                             </div>
@@ -985,9 +1041,11 @@ function AppointmentWizardContent() {
                               }}
                             >
                               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
-                                <span style={{ fontSize: "11px", fontWeight: 800, color: "#b57a25", textTransform: "uppercase" }}>
-                                  {trt.category || "Panchakarma Therapy"}
-                                </span>
+                                {trt.category ? (
+                                  <span style={{ fontSize: "11px", fontWeight: 800, color: "#b57a25", textTransform: "uppercase" }}>
+                                    {trt.category}
+                                  </span>
+                                ) : <span />}
                                 {isSelected && (
                                   <span style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#b57a25", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
                                     <Check size={13} strokeWidth={2.5} />
@@ -1169,7 +1227,8 @@ function AppointmentWizardContent() {
                                     <span className="doc-card-qual">{doc.qualification}</span>
                                     <span className="doc-card-spec">{doc.specialty}</span>
                                     <span className="doc-card-days" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                                      <Calendar size={12} /> Days: {getDoctorWorkingDays(doc, selectedBranch?._id || selectedBranch?.id).join(", ")}
+                                      <Calendar size={12} /> Days: {getDoctorWorkingDaysSummary(doc, selectedBranch)}
+                                      {getDoctorBranchTimings(doc, selectedBranch) ? ` (${getDoctorBranchTimings(doc, selectedBranch)})` : ""}
                                     </span>
                                   </div>
 
@@ -1180,6 +1239,24 @@ function AppointmentWizardContent() {
                           </div>
                         )}
                       </div>
+                    </div>
+                  )}
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginTop: "14px",
+                        padding: "12px 16px",
+                        borderRadius: "10px",
+                        background: "#fef2f2",
+                        border: "1px solid #fecaca",
+                        color: "#991b1b",
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {submitError}
                     </div>
                   )}
 
@@ -1236,7 +1313,7 @@ function AppointmentWizardContent() {
                           Selected Care Package
                         </span>
                         <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#1c2a23", margin: "2px 0 4px 0" }}>
-                          {selectedPackage?.title || "Low Back Pain & Sciatica Care Package"}
+                          {selectedPackage?.title || "Care Package"}
                         </h3>
                         <p style={{ fontSize: "13px", color: "#556655", margin: 0 }}>
                           <strong>{selectedDurationDays} Days Residential Stay</strong> • {selectedAccommodation} • {selectedBranch?.name}
@@ -1271,10 +1348,13 @@ function AppointmentWizardContent() {
                           Selected Therapy / Procedure
                         </span>
                         <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#1c2a23", margin: "2px 0 4px 0" }}>
-                          {selectedTreatment?.title || "Abhyangam Therapy"}
+                          {selectedTreatment?.title || "Ayurvedic Therapy"}
                         </h3>
                         <p style={{ fontSize: "13px", color: "#556655", margin: 0 }}>
-                          Category: <strong>{selectedTreatment?.category || "Panchakarma Therapy"}</strong> • {selectedBranch?.name}
+                          {selectedTreatment?.category ? (
+                            <>Category: <strong>{selectedTreatment.category}</strong> • </>
+                          ) : null}
+                          {selectedBranch?.name}
                         </p>
                       </div>
                       <button
@@ -1294,9 +1374,9 @@ function AppointmentWizardContent() {
                           <Image
                             src={selectedDoctor?.avatar}
                             alt={selectedDoctor?.name || "Doctor"}
-                            width={52}
-                            height={52}
-                            style={{ objectFit: "cover", width: "52px", height: "52px", borderRadius: "50%" }}
+                            width={54}
+                            height={54}
+                            style={{ objectFit: "cover", width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
                           />
                         </div>
                         <div className="apt-selected-doctor-text">
@@ -1336,7 +1416,11 @@ function AppointmentWizardContent() {
                       {/* Doctor Availability Indicator ONLY for Doctor Mode */}
                       {bookingMode === "DOCTOR" && (
                         <div style={{ marginTop: "10px" }}>
-                          {isDoctorAvailable ? (
+                          {isCheckingAvailability ? (
+                            <div style={{ fontSize: "12px", color: "#6b5a3e", padding: "8px 4px" }}>
+                              Checking live doctor schedule &amp; available slots...
+                            </div>
+                          ) : isDoctorAvailable ? (
                             <div
                               style={{
                                 display: "flex",
@@ -1353,7 +1437,10 @@ function AppointmentWizardContent() {
                             >
                               <Check size={16} color="#047857" style={{ flexShrink: 0 }} />
                               <span>
-                                {selectedDoctor?.name} is <strong style={{ color: "#047857" }}>AVAILABLE</strong> on {selectedDateDayName}s at {selectedBranch?.name}.
+                                {liveAvailability?.reason
+                                  ? liveAvailability.reason
+                                  : `${selectedDoctor?.name} is AVAILABLE on ${selectedDateDayName}s at ${selectedBranch?.name}`}
+                                {doctorBranchTimings ? ` (${doctorBranchTimings})` : ""}.
                               </span>
                             </div>
                           ) : (
@@ -1372,13 +1459,17 @@ function AppointmentWizardContent() {
                               <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "13px", color: "#84531e" }}>
                                 <AlertTriangle size={16} color="#d97706" style={{ flexShrink: 0 }} />
                                 <span>
-                                  {selectedDoctor?.name} does NOT conduct OPD consultations on {selectedDateDayName}s.
+                                  {liveAvailability?.reason || `${selectedDoctor?.name} does NOT conduct OPD consultations on ${selectedDateDayName}, ${appointmentDate}.`}
                                 </span>
                               </div>
                               <p style={{ margin: 0, fontSize: "12px", color: "#6b5a3e" }}>
-                                Working Days for this branch: <strong style={{ color: "#9a6528" }}>{doctorWorkingDaysList.join(", ")}</strong>
+                                Scheduled Days for this branch:{" "}
+                                <strong style={{ color: "#9a6528" }}>
+                                  {doctorWorkingDaysSummary}
+                                  {doctorBranchTimings ? ` (${doctorBranchTimings})` : ""}
+                                </strong>
                               </p>
-                              <div>
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
                                 <button
                                   type="button"
                                   onClick={handleJumpToNextAvailableDate}
@@ -1402,6 +1493,26 @@ function AppointmentWizardContent() {
                                   <span>Jump to Next Available Working Day</span>
                                   <ArrowRight size={14} />
                                 </button>
+                                {liveAvailability?.nextAvailableDates &&
+                                  liveAvailability.nextAvailableDates.slice(0, 3).map((nd) => (
+                                    <button
+                                      key={nd.date}
+                                      type="button"
+                                      onClick={() => setAppointmentDate(nd.date)}
+                                      style={{
+                                        padding: "6px 12px",
+                                        fontSize: "11px",
+                                        fontWeight: 600,
+                                        borderRadius: "9999px",
+                                        border: "1px solid rgba(154, 101, 40, 0.35)",
+                                        background: "#ffffff",
+                                        color: "#7a4e1d",
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      {nd.label}
+                                    </button>
+                                  ))}
                               </div>
                             </div>
                           )}
@@ -1412,30 +1523,31 @@ function AppointmentWizardContent() {
                     {/* Time Slot Selection */}
                     {bookingMode === "DOCTOR" ? (
                       <div className="form-group-luxury">
-                        {(() => {
-                          const branchSlots = getDoctorBranchTimeSlots(selectedDoctor, selectedBranch?._id || selectedBranch?.id);
-                          const slotsToShow = branchSlots.length > 0 ? branchSlots : defaultTimeSlots;
-                          return (
-                            <>
-                              <label className="input-label-luxury">
-                                Available Time Slots ({selectedDateDayName}):
-                              </label>
-                              <div className="apt-time-slots-grid">
-                                {slotsToShow.map((slot) => (
-                                  <button
-                                    type="button"
-                                    key={slot.id}
-                                    className={`apt-slot-btn ${selectedSlot?.id === slot.id || selectedSlot?.label === slot.label ? "active" : ""}`}
-                                    onClick={() => setSelectedSlotId(slot.id)}
-                                  >
-                                    <span className="slot-t">{slot.label}</span>
-                                    <span className="slot-p">{slot.period}</span>
-                                  </button>
-                                ))}
-                              </div>
-                            </>
-                          );
-                        })()}
+                        <label className="input-label-luxury">
+                          Available Time Slots ({selectedDateDayName}):
+                        </label>
+                        {effectiveDoctorSlots.every((s) => s.isBooked) ? (
+                          <div style={{ fontSize: "12.5px", color: "#991b1b", fontWeight: 600, padding: "10px 14px", borderRadius: "10px", background: "#fef2f2", border: "1px solid #fecaca" }}>
+                            All time slots on {appointmentDate} are currently booked. Please pick another available date.
+                          </div>
+                        ) : (
+                          <div className="apt-time-slots-grid">
+                            {effectiveDoctorSlots.map((slot) => (
+                              <button
+                                type="button"
+                                key={slot.id}
+                                disabled={slot.isBooked}
+                                title={slot.isBooked ? "Already booked" : `Select ${slot.label}`}
+                                className={`apt-slot-btn ${!slot.isBooked && (selectedSlot?.id === slot.id || selectedSlot?.label === slot.label) ? "active" : ""}`}
+                                style={slot.isBooked ? { opacity: 0.45, cursor: "not-allowed", textDecoration: "line-through" } : undefined}
+                                onClick={() => !slot.isBooked && setSelectedSlotId(slot.id)}
+                              >
+                                <span className="slot-t">{slot.label}</span>
+                                <span className="slot-p">{slot.isBooked ? "Booked" : slot.period}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ) : bookingMode === "PACKAGE" ? (
                       <div className="form-group-luxury">
@@ -1503,7 +1615,7 @@ function AppointmentWizardContent() {
                       <input
                         id="p-phone"
                         type="tel"
-                        placeholder="+91 94470 00000"
+                        placeholder="+91 96566 00000"
                         value={patientPhone}
                         onChange={(e) => setPatientPhone(e.target.value)}
                         className="apt-field-input"
@@ -1563,14 +1675,32 @@ function AppointmentWizardContent() {
                     </div>
                   </div>
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginTop: "14px",
+                        padding: "12px 16px",
+                        borderRadius: "10px",
+                        background: "#fef2f2",
+                        border: "1px solid #fecaca",
+                        color: "#991b1b",
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="apt-action-bar space-between">
                     <button type="button" className="btn btn-outline btn-prev-step" onClick={handlePrevStep} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                       <ArrowLeft size={14} /> Back
                     </button>
                     <button
                       type="submit"
-                      disabled={isSubmitting || (bookingMode === "DOCTOR" && !isDoctorAvailable)}
-                      className={`btn btn-primary btn-submit-final ${bookingMode === "DOCTOR" && !isDoctorAvailable ? "opacity-50 cursor-not-allowed" : ""}`}
+                      disabled={isSubmitting || (bookingMode === "DOCTOR" && (!isDoctorAvailable || Boolean(selectedSlot && "isBooked" in selectedSlot && selectedSlot.isBooked)))}
+                      className={`btn btn-primary btn-submit-final ${bookingMode === "DOCTOR" && (!isDoctorAvailable || Boolean(selectedSlot && "isBooked" in selectedSlot && selectedSlot.isBooked)) ? "opacity-50 cursor-not-allowed" : ""}`}
                       style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                     >
                       <span>
@@ -1658,15 +1788,21 @@ function AppointmentWizardContent() {
                 >
                   Book Another Service
                 </button>
-                <a
-                  href={`https://wa.me/919447003191?text=Hello%20Susrutha%20Ayurveda,%20I%20have%20submitted%20a%20booking%20request%20${bookingReference}%20for%20${patientName}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", height: "48px", padding: "0 26px", borderRadius: "999px", fontWeight: 700, fontSize: "14px", background: "#25D366", color: "#ffffff", textDecoration: "none", boxShadow: "0 4px 14px rgba(37, 211, 102, 0.35)", border: "none" }}
-                >
-                  <Phone size={16} />
-                  <span>Confirm via WhatsApp Desk</span>
-                </a>
+                {(() => {
+                  const rawPhone = (selectedBranch?.phone || "919656656736").replace(/[^0-9]/g, "");
+                  const targetWaNumber = rawPhone.length === 10 ? `91${rawPhone}` : (rawPhone || "919656656736");
+                  return (
+                    <a
+                      href={`https://wa.me/${targetWaNumber}?text=Hello%20Susrutha%20Ayurveda,%20I%20have%20submitted%20a%20booking%20request%20${bookingReference}%20for%20${patientName}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", height: "48px", padding: "0 26px", borderRadius: "999px", fontWeight: 700, fontSize: "14px", background: "#25D366", color: "#ffffff", textDecoration: "none", boxShadow: "0 4px 14px rgba(37, 211, 102, 0.35)", border: "none" }}
+                    >
+                      <Phone size={16} />
+                      <span>Confirm via WhatsApp Desk</span>
+                    </a>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -1686,16 +1822,18 @@ function AppointmentWizardContent() {
                     <Sparkles size={20} />
                   </div>
                   <span style={{ fontSize: "11px", fontWeight: 800, color: "#b57a25", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    {selectedPackage?.category || "Residential Program"}
+                    {selectedPackage?.category || selectedPackage?.badge || "Residential Program"}
                   </span>
                 </div>
                 <div style={{ marginTop: "4px" }}>
                   <h4 className="summary-doc-name" style={{ fontSize: "16px", fontWeight: 700, color: "#1c2a23", lineHeight: 1.35, margin: "0 0 4px 0" }}>
-                    {selectedPackage?.title || "Low Back Pain Care Package"}
+                    {selectedPackage?.title || "Care Package"}
                   </h4>
-                  <span className="summary-doc-spec" style={{ color: "#2d4d3a", fontWeight: 700, fontSize: "13px" }}>
-                    Starts at ₹{selectedPackage?.startingPrice ? selectedPackage.startingPrice.toLocaleString("en-IN") : "14,500"}
-                  </span>
+                  {(selectedPackage?.startingPrice || selectedPackage?.price || selectedPackage?.durationOptions?.[0]?.price) ? (
+                    <span className="summary-doc-spec" style={{ color: "#2d4d3a", fontWeight: 700, fontSize: "13px" }}>
+                      Starts at ₹{(selectedPackage.startingPrice || selectedPackage.price || selectedPackage.durationOptions?.[0]?.price).toLocaleString("en-IN")}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             ) : bookingMode === "TREATMENT" ? (
@@ -1710,7 +1848,7 @@ function AppointmentWizardContent() {
                 </div>
                 <div style={{ marginTop: "4px" }}>
                   <h4 className="summary-doc-name" style={{ fontSize: "16px", fontWeight: 700, color: "#1c2a23", lineHeight: 1.35, margin: 0 }}>
-                    {selectedTreatment?.title || "Abhyangam Therapy"}
+                    {selectedTreatment?.title || "Therapy / Procedure"}
                   </h4>
                 </div>
               </div>
@@ -1720,9 +1858,9 @@ function AppointmentWizardContent() {
                   <Image
                     src={selectedDoctor?.avatar}
                     alt={selectedDoctor?.name || "Doctor"}
-                    width={60}
-                    height={60}
-                    style={{ objectFit: "cover", width: "60px", height: "60px", borderRadius: "50%" }}
+                    width={64}
+                    height={64}
+                    style={{ objectFit: "cover", width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
                   />
                 </div>
                 <div>
@@ -1783,14 +1921,6 @@ function AppointmentWizardContent() {
               <div className="guarantee-line"><Check size={13} color="#16a34a" style={{ display: "inline-block", verticalAlign: "-1px", marginRight: "6px" }} /> Zero pre-booking charges</div>
               <div className="guarantee-line"><Check size={13} color="#16a34a" style={{ display: "inline-block", verticalAlign: "-1px", marginRight: "6px" }} /> Free date modification up to 4 hours prior</div>
               <div className="guarantee-line"><Check size={13} color="#16a34a" style={{ display: "inline-block", verticalAlign: "-1px", marginRight: "6px" }} /> Instant SMS & WhatsApp confirmation</div>
-            </div>
-
-            <div className="summary-support-box">
-              <span>Need Direct Booking Assistance?</span>
-              <a href="tel:+919447003191" className="support-phone-link">
-                <Phone size={15} style={{ display: "inline-block", verticalAlign: "-2px", marginRight: "6px", color: "#c88922" }} />
-                Call Helpline: +91 94470 03191
-              </a>
             </div>
           </div>
         </aside>

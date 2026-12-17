@@ -70,11 +70,10 @@ export function DoctorCard({ doctor, viewMode, onQuickView }: DoctorCardProps) {
       <div className="doctor-card-header">
         <Image
           src={doctor.image}
-          alt={doctor.name}
+          alt={`${doctor.name} — ${doctor.qualification} Ayurvedic Specialist`}
           width={360}
           height={260}
           className="doctor-card-img"
-          unoptimized
         />
 
         {/* Rating Pill */}

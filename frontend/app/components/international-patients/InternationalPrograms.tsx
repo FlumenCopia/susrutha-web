@@ -11,7 +11,7 @@ const internationalPrograms: Array<{ title: string; text: string; image: string;
   {
     title: "Spine & Joint Rehabilitation",
     text: "Targeted Kati Vasthi and herbal fomentation for chronic back and joint pain.",
-    image: "/images/ayurveda-village-room.webp",
+    image: "/images/treatment-kati-vasti.webp",
     icon: "leaf",
   },
 ];

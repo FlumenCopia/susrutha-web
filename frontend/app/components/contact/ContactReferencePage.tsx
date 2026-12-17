@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Phone, Mail, MapPin, Globe, Leaf, Clock, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Phone, Mail, MapPin, Globe, Leaf, Clock, ShieldCheck, CheckCircle2, Calendar } from "lucide-react";
 import { submitContactEnquiry, getPublicBranches, getPublicDepartments, getPublicTreatments, getPublicPackages } from "@/app/services/api";
 
 function ContactIcon({ type }: { type: "phone" | "mail" | "pin" | "globe" | "leaf" | "clock" | "shield" }) {
@@ -36,31 +36,37 @@ const supportItems = [
 const fallbackContactCards = [
   {
     icon: "pin" as const,
-    title: "Main Campus & Hospital",
-    primary: ["Vaidya Ratnam K.S. & V.S. Campus,", "Kattakada, Thiruvananthapuram, Kerala"],
-    secondary: ["Susrutha Institute of Ayurvedic Sciences", "Research & Panchakarma Hospital"],
-    link: null,
+    title: "Kattakada Main Hospital",
+    primary: [
+      "Vaidya Ratnam K.S. & V.S. Campus, Opp. Christian College,",
+      "Kattakada-Killi Road, Kattakada, Trivandrum - 695572"
+    ],
+    secondary: ["24x7 Inpatient Hospital | 0471-2291027", "Helpline: +91 96566 56736"],
+    link: "tel:+919656656736",
+  },
+  {
+    icon: "pin" as const,
+    title: "Kowdiar City OPD Centre",
+    primary: [
+      "Ground Floor, Urban Heights, Opp. Income Tax Office,",
+      "Pipelane Road, Kowdiar, Thiruvananthapuram - 695003"
+    ],
+    secondary: ["Outpatient OPD Clinic & Daycare Panchakarma", "OP Direct: +91 80754 33728"],
+    link: "tel:+918075433728",
   },
   {
     icon: "phone" as const,
-    title: "Direct Helpline",
-    primary: ["+91 94470 03191", "+91 471 229 0282"],
-    secondary: ["24/7 Patient Helpdesk & Emergency", "Doctor Consultation Guidance"],
-    link: "tel:+919447003191",
+    title: "Customer Care & Registration",
+    primary: ["0471-2291027", "+91 96566 56736"],
+    secondary: ["Doctor Appointments & 24/7 Helpline"],
+    link: "tel:04712291027",
   },
   {
     icon: "mail" as const,
     title: "Email Assistance",
-    primary: ["info@susruthaayurveda.com", "admissions@susruthaayurveda.com"],
-    secondary: ["Inpatient & OPD Enquiry Desk"],
-    link: "mailto:info@susruthaayurveda.com",
-  },
-  {
-    icon: "globe" as const,
-    title: "International Desk",
-    primary: ["www.susruthaayurveda.com"],
-    secondary: ["Medical Visa Support & Care Packages", "Ayur Village Residential Stay"],
-    link: "https://www.susruthaayurveda.com",
+    primary: ["susruthaayurveda@gmail.com"],
+    secondary: ["Inpatient Admission & General Enquiries"],
+    link: "mailto:susruthaayurveda@gmail.com",
   },
 ];
 
@@ -87,6 +93,7 @@ export function ContactReferencePage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -140,18 +147,19 @@ export function ContactReferencePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!formData.name.trim()) {
-      alert("Please enter your full name.");
+      setSubmitError("Please enter your full name.");
       return;
     }
     if (!formData.phone.trim()) {
-      alert("Please enter your contact phone number.");
+      setSubmitError("Please enter your contact phone number.");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await submitContactEnquiry({
+      const res = await submitContactEnquiry({
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         email: formData.email.trim() || undefined,
@@ -162,11 +170,14 @@ export function ContactReferencePage() {
           ? `Preferred Date: ${formData.date || "Flexible"} | Service: ${formData.service} | ${formData.message}`
           : `Service Enquiry: ${formData.service}`,
       });
+      if (res && (res.ok === false || (res.success === false && !res.data))) {
+        setSubmitError(res.message || "Could not submit your enquiry. Please check details or call +91 96566 56736.");
+        return;
+      }
       setIsSubmitted(true);
     } catch (err) {
       console.error("Contact lead API submission error:", err);
-      alert("Enquiry recorded. Our care desk will contact you shortly.");
-      setIsSubmitted(true);
+      setSubmitError("Unable to reach our server right now. Please call +91 96566 56736 or Kowdiar desk +91 80754 33728.");
     } finally {
       setIsSubmitting(false);
     }
@@ -178,13 +189,13 @@ export function ContactReferencePage() {
         title: b.name,
         primary: [
           typeof b.address === "object" ? `${b.address.street || ""}, ${b.address.city || ""}` : (b.address || "Kattakada Campus"),
-          b.phone || "+91 94470 03191"
+          (b.contact?.phone && b.contact.phone[0]) || b.phone || b.contact?.emergencyPhone || "+91 96566 56736"
         ],
         secondary: [
           b.type || "Inpatient & Outpatient Center",
           b.opdTimings || "Mon – Sat: 8:00 AM – 7:00 PM"
         ],
-        link: b.phone ? `tel:${b.phone}` : "tel:+919447003191"
+        link: ((b.contact?.phone && b.contact.phone[0]) || b.phone || b.contact?.emergencyPhone) ? `tel:${String((b.contact?.phone && b.contact.phone[0]) || b.phone || b.contact?.emergencyPhone).replace(/[\s-]/g, "")}` : "tel:+919656656736"
       }))
     : fallbackContactCards;
 
@@ -283,7 +294,7 @@ export function ContactReferencePage() {
                       <input
                         id="booking-phone"
                         type="tel"
-                        placeholder="+91 94470 00000"
+                        placeholder="+91 96566 00000"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         required
@@ -335,13 +346,26 @@ export function ContactReferencePage() {
 
                     <div className="contact-booking-field">
                       <label htmlFor="booking-date">Select Date</label>
-                      <input
-                        id="booking-date"
-                        type="date"
-                        value={formData.date}
-                        min={new Date().toISOString().split("T")[0]}
-                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                      />
+                      <div className="contact-date-input-wrap">
+                        <input
+                          id="booking-date"
+                          type="date"
+                          value={formData.date}
+                          min={new Date().toISOString().split("T")[0]}
+                          onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                          onClick={(e) => {
+                            try {
+                              (e.currentTarget as HTMLInputElement).showPicker?.();
+                            } catch (_) {}
+                          }}
+                        />
+                        <div
+                          className="contact-date-addon-btn"
+                          aria-hidden="true"
+                        >
+                          <Calendar size={18} />
+                        </div>
+                      </div>
                     </div>
 
                     <div className="contact-booking-field wide">
@@ -356,11 +380,39 @@ export function ContactReferencePage() {
                     </div>
                   </div>
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginBottom: "14px",
+                        padding: "10px 14px",
+                        borderRadius: "10px",
+                        backgroundColor: "rgba(185, 28, 28, 0.9)",
+                        color: "#ffffff",
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="contact-booking-btn-wrap">
                     <button type="submit" className="contact-booking-submit-btn" disabled={isSubmitting}>
                       {isSubmitting ? "Submitting..." : "Submit Enquiry"}
                     </button>
                   </div>
+                  <p style={{ marginTop: "10px", fontSize: "12px", color: "rgba(255,255,255,0.85)", textAlign: "center" }}>
+                    By submitting, you agree to our{" "}
+                    <Link href="/privacy-policy" style={{ color: "#f7d188", textDecoration: "underline" }}>
+                      Privacy Policy
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/terms" style={{ color: "#f7d188", textDecoration: "underline" }}>
+                      Medical Disclaimer
+                    </Link>
+                    .
+                  </p>
                 </form>
               )}
             </div>
@@ -371,7 +423,6 @@ export function ContactReferencePage() {
         <section className="contact-reference-info" aria-labelledby="contact-info-title">
           <div className="contact-reference-info-glow" aria-hidden="true" />
           <h2 id="contact-info-title">Get in Touch</h2>
-          <span className="contact-reference-small-rule" aria-hidden="true" />
           <div className="contact-reference-info-grid">
             {contactCards.map((card, idx) => (
               <article key={idx}>
@@ -402,7 +453,7 @@ export function ContactReferencePage() {
           <div className="contact-reference-map" style={{ position: "relative", overflow: "hidden", gridColumn: "1 / -1" }}>
             <iframe
               title="Susrutha Ayurveda Hospital location"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3934.4!2d76.5217!3d9.5916!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b062ba8b06b3ba5%3A0x7d1a1c9b5b0e6b1!2sSusrutha%20Ayurveda%20Hospital%2C%20Kottayam!5e0!3m2!1sen!2sin!4v1"
+              src="https://maps.google.com/maps?q=Susrutha+Ayurveda+Hospital,+Kattakada,+Thiruvananthapuram,+Kerala&t=&z=15&ie=UTF8&iwloc=&output=embed"
               width="100%"
               height="100%"
               style={{

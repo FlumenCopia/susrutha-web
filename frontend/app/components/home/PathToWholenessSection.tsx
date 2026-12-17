@@ -35,7 +35,6 @@ export function PathToWholenessSection() {
       <div className="path-wholeness-container">
         <div className="path-wholeness-header">
           <h2 id="path-wholeness-heading">The Path to Wholeness</h2>
-          <div className="path-wholeness-divider" aria-hidden="true" />
         </div>
 
         <div className="path-wholeness-timeline">
@@ -46,7 +45,7 @@ export function PathToWholenessSection() {
                 <div className="path-wholeness-icon-box">
                   <span className="material-symbols-outlined">{s.icon}</span>
                 </div>
-                <span className="path-wholeness-step-tag">{s.step}</span>
+                {/* <span className="path-wholeness-step-tag">{s.step}</span> */}
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
               </div>

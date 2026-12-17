@@ -28,7 +28,7 @@ export function FeaturedMedia() {
             id: m._id || m.id || 'm-0',
             type: m.category || m.type || 'DOCUMENTARY',
             title: m.title || 'Susrutha Healing & Hospital Experience',
-            image: getImageDisplayUrl(m.image || m.coverImage || '/images/hero-doctor-consultation.webp'),
+            image: getImageDisplayUrl(m.image || m.coverImage || '/images/doctors-ayurveda-mortar-hero.webp'),
             date: m.date || 'Recent Coverage',
           });
         } else {
@@ -52,7 +52,7 @@ export function FeaturedMedia() {
     id: 'm-0',
     type: 'DOCUMENTARY',
     title: 'Susrutha Healing & Hospital Experience',
-    image: '/images/hero-doctor-consultation.webp',
+    image: '/images/doctors-ayurveda-mortar-hero.webp',
     date: 'Recent Coverage',
   };
 

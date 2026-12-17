@@ -1,12 +1,3 @@
-
-
-
-
-
-
-
-
-
 /* Design System Core Overrides & Global Reset */
 *,
 *::before,
@@ -25,22 +16,30 @@ body {
   overflow-x: hidden !important;
   width: 100%;
   min-height: 100vh;
-  background-color:#fff !important;
-  color: var(--color-ink, #372718);
-  font-family: var(--font-body, 'Hanken Grotesk'), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #fff !important;
+  color: #000 !important;
+  font-family: var(--font-poppins), 'Poppins', sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
 .font-display-lg,
 .font-headline-lg,
 .font-headline-md {
-  font-family: var(--font-heading, 'EB Garamond'), Georgia, serif;
-  color: var(--color-ink, #372718);
+  font-family: var(--font-poppins), 'Poppins', sans-serif !important;
+  color: #000 !important;
 }
 
-em, i:not([class*="fa-"]):not([class*="material-symbols"]), .italic, blockquote {
+em,
+i:not([class*="fa-"]):not([class*="material-symbols"]),
+.italic,
+blockquote {
   font-style: italic;
 }
 
@@ -127,7 +126,14 @@ html body .conditions-hero::after,
 html body .conditions-page .conditions-hero::before,
 html body .conditions-page .conditions-hero::after,
 html body .conditions-hero-copy::before,
-html body .conditions-hero-copy::after {
+html body .conditions-hero-copy::after,
+html body .path-wholeness-divider,
+html body .contact-reference-small-rule,
+html body .contact-reference-form-rule,
+html body .treatments-showcase-divider,
+html body .testimonials-reference-divider,
+html body .home-wellness-divider,
+html body .doctor-detail-title-center span {
   display: none !important;
   content: none !important;
   background: none !important;
@@ -140,7 +146,7 @@ html body .conditions-hero-copy::after {
   visibility: hidden !important;
 }
 
-.about-story-pillars article > div svg {
+.about-story-pillars article>div svg {
   width: 38px;
   height: 38px;
 }
@@ -436,7 +442,6 @@ img[style*="position: absolute"] {
   font-weight: 700;
   cursor: pointer;
   outline: none;
-  font-family: inherit;
   position: relative;
   z-index: 101;
 }
@@ -454,3 +459,394 @@ img[style*="position: absolute"] {
   z-index: 50 !important;
 }
 
+/* ==========================================================================
+   Unified Standard Section Titles & Headings System
+   ========================================================================== */
+.home-page .treatments-showcase-head h2,
+.home-page .home-wellness-content h2,
+.home-wellness-content h2,
+.path-wholeness-header h2,
+.sig-experience-header h2,
+.susrutha-way-header h2,
+.af-title,
+.af-header h2,
+.custodians-header h2,
+.home-doctors-title-creative,
+.home-doctors-header-creative h2,
+.testimonials-reference-heading h2,
+.faq-section-head h2,
+.home-faq-title,
+.why-section h2,
+.specialities-head h2,
+.ayurveda-village-section h2,
+.village-copy-panel h2,
+.facilities-process-head h2,
+.timeloop-heading h2,
+.section-title-luxury,
+.apt-section-title-luxury,
+.vg-section-title,
+.international-faq-main-title,
+.contact-reference-info>h2,
+.contact-reference-info h2,
+.contact-reference-visit-card h2,
+#contact-info-title,
+.doctor-detail-block>h2,
+.doctor-panel-head h2,
+.doctor-detail-title-center h2,
+.doctor-experience-copy h2,
+.all-treatments-head h2,
+.journey-banner-copy h2,
+.ayur-village-routine h2,
+.ayur-village-packages h2,
+.about-story-copy h2,
+.about-purpose-copy h2,
+.about-values-heading h2,
+.about-leadership-head h2,
+.milestones-header h2,
+.affiliations-section h2,
+.affiliations-head h2,
+.conditions-care-band h2,
+.condition-care-heading h2,
+.condition-approach-title-wrap h2,
+.blog-premium-section-head h2,
+.media-section-head h2,
+.media-gallery-section h2,
+.media-events-title {
+  font-size: clamp(32px, 3.5vw, 48px) !important;
+  line-height: 1.18 !important;
+  font-weight: 500 !important;
+  color: #000a04 !important;
+  letter-spacing: -0.01em !important;
+  max-width: 800px !important;
+}
+
+.home-page .treatments-showcase-head h2,
+.path-wholeness-header h2,
+.susrutha-way-header h2,
+.custodians-header h2,
+.home-doctors-title-creative,
+.home-doctors-header-creative h2,
+.testimonials-reference-heading h2,
+.faq-section-head h2,
+.home-faq-title,
+.why-section h2,
+.specialities-head h2,
+.contact-reference-info>h2,
+.contact-reference-info h2,
+.contact-reference-form h2,
+.doctor-detail-title-center h2,
+.all-treatments-head h2 {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+@media (max-width: 640px) {
+  .home-page .treatments-showcase-head h2,
+  .home-page .home-wellness-content h2,
+  .home-wellness-content h2,
+  .path-wholeness-header h2,
+  .sig-experience-header h2,
+  .susrutha-way-header h2,
+  .af-title,
+  .af-header h2,
+  .custodians-header h2,
+  .home-doctors-title-creative,
+  .home-doctors-header-creative h2,
+  .testimonials-reference-heading h2,
+  .faq-section-head h2,
+  .home-faq-title,
+  .why-section h2,
+  .specialities-head h2,
+  .ayurveda-village-section h2,
+  .village-copy-panel h2,
+  .facilities-process-head h2,
+  .timeloop-heading h2,
+  .section-title-luxury,
+  .apt-section-title-luxury,
+  .vg-section-title,
+  .international-faq-main-title,
+  .contact-reference-info>h2,
+  .contact-reference-info h2,
+  .contact-reference-form h2,
+  .contact-reference-visit-card h2,
+  #contact-info-title,
+  .doctor-detail-block>h2,
+  .doctor-panel-head h2,
+  .doctor-detail-title-center h2,
+  .doctor-philosophy-panel h2,
+  .doctor-experience-copy h2,
+  .doctor-appointment-banner h2,
+  .all-treatments-head h2,
+  .journey-banner-copy h2,
+  .ayur-village-routine h2,
+  .ayur-village-packages h2,
+  .about-story-copy h2,
+  .about-purpose-copy h2,
+  .about-values-heading h2,
+  .about-leadership-head h2,
+  .milestones-header h2,
+  .affiliations-section h2,
+  .affiliations-head h2,
+  .conditions-care-band h2,
+  .condition-care-heading h2,
+  .condition-approach-title-wrap h2,
+  .blog-premium-section-head h2,
+  .media-section-head h2,
+  .media-gallery-section h2,
+  .media-events-title {
+    font-size: clamp(26px, 6.5vw, 36px) !important;
+    line-height: 1.2 !important;
+  }
+}
+
+/* ==========================================================================
+   Unified Standard Section Subtitles & Eyebrow System
+   ========================================================================== */
+.af-subtext,
+.custodians-header p,
+.home-doctors-subtitle-creative,
+.home-page .treatments-showcase-head p,
+.treatments-showcase-head p,
+.home-page .home-wellness-content>p,
+.home-wellness-content>p,
+.home-wellness-content p,
+.path-wholeness-header p,
+.sig-experience-header p,
+.susrutha-way-header p,
+.testimonials-reference-head p,
+.testimonials-reference-heading p,
+.faq-section-head p,
+.why-section p,
+.why-copy p,
+.specialities-head p,
+.village-copy-panel p,
+.facilities-process-head p,
+.doctor-panel-head p,
+.doctor-detail-title-center p,
+.doctor-philosophy-panel p,
+.doctor-faq-panel p,
+.section-sub-luxury,
+.section-subtitle,
+.section-desc {
+  font-size: clamp(15px, 1.1vw, 17px) !important;
+  line-height: 1.65 !important;
+  font-weight: 400 !important;
+  color: #555e59 !important;
+  max-width: 680px !important;
+}
+
+.all-treatments-head p {
+  font-size: clamp(15px, 1.1vw, 17px) !important;
+  line-height: 1.65 !important;
+  font-weight: 400 !important;
+  color: #555e59 !important;
+  max-width: 680px !important;
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.home-wellness-eyebrow,
+.sig-experience-eyebrow,
+.susrutha-way-eyebrow,
+.af-eyebrow,
+.treatments-showcase-eyebrow,
+.home-page .treatments-showcase-eyebrow,
+.testimonials-reference-eyebrow,
+.faq-eyebrow,
+.village-eyebrow,
+.village-program-eyebrow,
+.path-wholeness-step-tag,
+.vg-section-eyebrow,
+.doctors-expert-eyebrow,
+.eyebrow,
+.section-eyebrow {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  color: #a87534 !important;
+}
+
+/* Consultation, Treatment Detail, Doctor Philosophy & Contact Forms - White Text Fix */
+.treatment-detail-cta-banner h2,
+.treatment-detail-cta-title,
+.doctor-appointment-cta-title,
+.doctor-appointment-banner h2,
+.package-cta-title,
+.treatment-cta-luxury h2,
+.treatment-cta-luxury .cta-heading,
+.doctors-stats-heading,
+.doctors-stats-heading span,
+.doctors-cta-heading,
+.doctor-philosophy-quote,
+.contact-booking-title,
+.contact-booking-hero h2,
+h2.contact-booking-title,
+.about-hero-value-text h3,
+.ayur-village-hero h1,
+.ayur-village-hero-copy h1,
+.ayur-village-hero-title,
+.ayur-village-page .ayur-village-hero h1,
+.ayur-village-ideal h2,
+.ayur-village-ideal-title,
+.ayur-village-page .ayur-village-ideal h2,
+.packages-hero h1,
+.packages-hero-copy h1,
+.packages-page .packages-hero h1,
+.packages-cta h2,
+.packages-cta-copy h2,
+.packages-page .packages-cta h2 {
+  color: #ffffff !important;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85) !important;
+}
+
+.ayur-village-ideal h2 em,
+.ayur-village-ideal-title em {
+  color: #e5be75 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8) !important;
+}
+
+.ayur-village-hero-features h2,
+.ayur-village-feature-title,
+.ayur-village-hero-features article h2,
+.ayur-village-page .ayur-village-hero-features h2,
+.ayur-village-ideal-grid h3,
+.ayur-village-ideal-item-title,
+.ayur-village-ideal-grid article h3,
+.ayur-village-page .ayur-village-ideal-grid h3,
+.packages-hero-features h2,
+.packages-hero-features article h2,
+.packages-page .packages-hero-features h2,
+.packages-cta-benefits h3,
+.packages-page .packages-cta-benefits h3 {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85) !important;
+}
+
+.packages-hero p,
+.packages-hero-copy p,
+.packages-page .packages-hero p,
+.packages-hero-features p,
+.packages-hero-features article p,
+.packages-page .packages-hero-features p,
+.packages-cta p,
+.packages-cta-copy p,
+.packages-page .packages-cta p {
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85) !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 768px) {
+  .ayur-village-hero,
+  .packages-hero {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 120px 20px 28px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .ayur-village-hero-features,
+  .packages-hero-features {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .ayur-village-hero-features article,
+  .packages-hero-features article {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 10px 16px !important;
+  }
+
+  .ayur-village-hero-features h2,
+  .ayur-village-feature-title,
+  .packages-hero-features h2,
+  .packages-page .packages-hero-features h2 {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    color: #ffffff !important;
+    margin: 0 0 2px 0 !important;
+  }
+
+  .packages-hero-features p {
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+}
+
+.treatment-detail-cta-banner p,
+.treatment-detail-cta-text,
+.doctor-appointment-cta-text,
+.package-cta-text,
+.treatment-cta-luxury p,
+.treatment-cta-luxury .cta-text,
+.doctors-cta-desc,
+.doctors-stat-label,
+p.doctors-stat-label,
+.about-hero-value-text p {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95) !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+   Hero Section Headings
+   ========================================================================== */
+.ayora-hero-giant-title,
+.ayora-hero-title-box h1,
+.hero-banner-root h1,
+.about-hero-giant-heading,
+.about-hero-fullbleed h1,
+.about-premium-page .about-hero-fullbleed h1,
+.ayur-village-hero h1,
+.ayur-village-hero-title,
+.ayur-village-hero-copy h1,
+.packages-hero h1,
+.packages-hero-copy h1,
+.packages-hero-title,
+.doctors-hero h1,
+.doctors-hero-copy h1,
+.branches-hero h1,
+.branches-hero-copy h1,
+.facilities-hero h1,
+.facilities-hero-copy h1,
+.ecosystem-hero h1,
+.ecosystem-hero-copy h1,
+.appointment-hero h1,
+.appointment-hero-copy h1,
+.blog-hero h1,
+.blog-hero-copy h1,
+.media-hero h1,
+.media-hero-copy h1,
+.video-gallery-hero h1,
+.vg-hero h1,
+.video-gallery-header-hero h1,
+.international-hero h1,
+.international-hero-copy h1,
+.treatments-hero h1,
+.treatments-banner-hero h1,
+.treatment-reference-hero h1,
+.conditions-hero h1,
+.conditions-banner h1,
+.doctor-detail-copy h1,
+.doctor-detail-hero h1,
+.hero-heading,
+.hero-title,
+.hero-banner-heading {
+  font-family: 'Poppins', sans-serif !important;
+}

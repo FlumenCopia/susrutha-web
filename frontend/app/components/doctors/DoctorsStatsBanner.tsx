@@ -10,19 +10,19 @@ type StatItem = {
 
 const STATS_DATA: StatItem[] = [
   {
-    target: 95,
-    suffix: " %",
-    label: "Feel healthier holistically.",
+    target: 40,
+    suffix: "+",
+    label: "Years of Clinical Heritage",
   },
   {
-    target: 80,
-    suffix: " %",
-    label: "Less anxiety meditating.",
+    target: 40,
+    suffix: " Beds",
+    label: "Inpatient Panchakarma Campus",
   },
   {
-    target: 150,
-    suffix: " K",
-    label: "Embraced holistic wellness.",
+    target: 2,
+    suffix: " Campuses",
+    label: "Kowdiar OP & Kattakada Hospital",
   },
 ];
 

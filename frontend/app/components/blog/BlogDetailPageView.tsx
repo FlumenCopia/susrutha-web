@@ -13,8 +13,8 @@ type BlogDetailPageViewProps = {
 export function BlogDetailPageView({ post, slug }: BlogDetailPageViewProps) {
   const title = post.title || post.name || "Ayurvedic Health & Clinical Insights";
   const category = post.category || "Ayurvedic Research & Clinical Insights";
-  const author = post.authorName || (typeof post.author === "object" ? post.author?.name : post.author) || "Dr. Krishnakumar K.";
-  const authorRole = post.authorRole || "Senior Ayurvedic Physician & Researcher";
+  const author = post.authorName || (typeof post.author === "object" ? post.author?.name : post.author) || "Susrutha Clinical Editorial Team";
+  const authorRole = post.authorRole || "Susrutha Institute of Ayurvedic Sciences";
   const dateStr = post.publishedAt || post.createdAt
     ? new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : "Recent Article";

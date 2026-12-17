@@ -53,11 +53,32 @@ function LeafMark() {
   );
 }
 
-export function ConditionsContentSection() {
-  const [conditionsList, setConditionsList] = useState<any[]>([]);
+function mapConditionCardItem(c: any) {
+  return {
+    title: c.name || c.title,
+    text: c.shortDescription || c.description || c.summary || c.text || "Physician-guided Ayurvedic care and recovery.",
+    href: `/conditions/${c.slug || c._id || c.id}`,
+    category: c.category || "",
+    image: resolveConditionImage(c),
+  };
+}
+
+type ConditionsContentSectionProps = {
+  initialConditions?: any[];
+  initialHasMore?: boolean;
+};
+
+export function ConditionsContentSection({
+  initialConditions,
+  initialHasMore,
+}: ConditionsContentSectionProps = {}) {
+  const hasSsr = Array.isArray(initialConditions) && initialConditions.length > 0;
+  const [conditionsList, setConditionsList] = useState<any[]>(() =>
+    hasSsr ? initialConditions!.map(mapConditionCardItem) : []
+  );
   const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [hasMore, setHasMore] = useState<boolean>(hasSsr ? Boolean(initialHasMore) : true);
+  const [loading, setLoading] = useState<boolean>(!hasSsr);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const fetchConditionsBatch = async (targetPage: number, append: boolean = false) => {
@@ -69,13 +90,7 @@ export function ConditionsContentSection() {
       const rawData = Array.isArray(res) ? res : res.items || [];
       const pagination = (res as any).pagination || {};
 
-      const normalized = rawData.map((c: any) => ({
-        title: c.name || c.title,
-        text: c.shortDescription || c.description || c.summary || c.text || "Physician-guided Ayurvedic care and recovery.",
-        href: `/conditions/${c.slug || c._id || c.id}`,
-        category: c.category || "Speciality Care",
-        image: resolveConditionImage(c),
-      }));
+      const normalized = rawData.map(mapConditionCardItem);
 
       if (append) {
         setConditionsList((prev) => [...prev, ...normalized]);
@@ -83,7 +98,7 @@ export function ConditionsContentSection() {
         setConditionsList(normalized);
       }
 
-      setHasMore(pagination.hasMore ?? (normalized.length === PAGE_SIZE));
+      setHasMore(pagination.hasMore ?? normalized.length === PAGE_SIZE);
     } catch (err) {
       console.error("Failed to load backend conditions:", err);
     } finally {
@@ -93,8 +108,9 @@ export function ConditionsContentSection() {
   };
 
   useEffect(() => {
+    if (hasSsr) return;
     fetchConditionsBatch(1, false);
-  }, []);
+  }, [hasSsr]);
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;
@@ -108,7 +124,7 @@ export function ConditionsContentSection() {
       <section className="conditions-content" aria-labelledby="condition-pathways-title">
         <div className="conditions-section-head">
           <span>Condition Pathways</span>
-          <h2 id="condition-pathways-title">Choose the concern that best matches your health journey.</h2>
+          <h2 id="condition-pathways-title">Choose the concern that best matches your health journey</h2>
           <p>
             Each pathway begins with consultation and is guided by constitution, diagnosis, age, strength, and recovery
             goals.
@@ -143,7 +159,7 @@ export function ConditionsContentSection() {
                     </div>
 
                     <div className="condition-card-inner-content">
-                      <span className="condition-card-eyebrow">{condition.category}</span>
+                      {condition.category ? <span className="condition-card-eyebrow">{condition.category}</span> : null}
                       <h3 className="condition-card-heading">{condition.title}</h3>
                       <p className="condition-card-copy">{condition.text}</p>
                     </div>
@@ -184,7 +200,7 @@ export function ConditionsContentSection() {
       <section className="conditions-care-band" aria-labelledby="conditions-care-title">
         <div>
           <span>How Care Works</span>
-          <h2 id="conditions-care-title">Root-cause care, guided by experienced physicians.</h2>
+          <h2 id="conditions-care-title">Root-cause care guided by experienced physicians</h2>
         </div>
         <div className="conditions-pathway-list">
           {pathways.map((item) => (

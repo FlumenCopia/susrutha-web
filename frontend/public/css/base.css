@@ -1,32 +1,58 @@
 :root {
   /* Ayora Inspired Luxury Palette Tokens */
-  --color-ayora-primary: #372718;       /* Deep Warm Espresso Dark Ink */
-  --color-ayora-dark: #251e1a;          /* Rich Dark Mocha */
-  --color-ayora-terracotta: #df7943;    /* Ayora Terracotta Accent */
-  --color-ayora-lime: #000a04;          /* Ayora Herbal Lime Accent */
-  --color-ayora-cream: #fff7f0;         /* Ayora Soft Signature Cream */
-  --color-ayora-sand: #e3dccd;          /* Ayora Muted Sand Linen */
-  --color-ayora-nude: #f5d7bd;          /* Ayora Warm Peach Nude */
-  --color-ayora-sage: #cfd0b7;          /* Ayora Soft Muted Sage */
-  --color-ayora-gold: #f5eacc;          /* Ayora Golden Butter */
+  --color-ayora-primary: #000000;
+  /* Deep Dark Ink */
+  --color-ayora-dark: #000000;
+  /* Rich Dark Mocha */
+  --color-ayora-terracotta: #df7943;
+  /* Ayora Terracotta Accent */
+  --color-ayora-lime: #000000;
+  /* Ayora Herbal Lime Accent */
+  --color-ayora-cream: #fff7f0;
+  /* Ayora Soft Signature Cream */
+  --color-ayora-sand: #e3dccd;
+  /* Ayora Muted Sand Linen */
+  --color-ayora-nude: #f5d7bd;
+  /* Ayora Warm Peach Nude */
+  --color-ayora-sage: #cfd0b7;
+  /* Ayora Soft Muted Sage */
+  --color-ayora-gold: #f5eacc;
+  /* Ayora Golden Butter */
 
   /* Global Theme Mapping */
-  --color-red: #c88922;                 /* Brand Gold Button Accent */
-  --color-deep-red: #b0771a;            /* Brand Darker Gold Hover */
-  --color-sun: #c88922;                 /* Brand Gold Accent */
-  --color-gold: #c88922;                /* Brand Gold Accent */
-  --color-ink: #372718;                 /* Ayora Text Font Color */
-  --color-muted: rgba(55, 39, 24, 0.7);  /* Ayora Muted Text Color */
-  --color-cream: #fff7f0;               /* Ayora Signature Cream */
-  --color-ivory: #fff7f0;               /* Ayora Signature Ivory Background */
+  --color-red: #c88922;
+  /* Brand Gold Button Accent */
+  --color-deep-red: #b0771a;
+  /* Brand Darker Gold Hover */
+  --color-sun: #c88922;
+  /* Brand Gold Accent */
+  --color-gold: #c88922;
+  /* Brand Gold Accent */
+  --color-ink: #000000;
+  /* Ayora Text Font Color */
+  --color-muted: rgba(55, 39, 24, 0.7);
+  /* Ayora Muted Text Color */
+  --color-cream: #fff7f0;
+  /* Ayora Signature Cream */
+  --color-ivory: #fff7f0;
+  /* Ayora Signature Ivory Background */
   --color-white: #ffffff;
-  --color-line: rgba(55, 39, 24, 0.16); /* Ayora Subtle Border Line */
+  --color-line: rgba(55, 39, 24, 0.16);
+  /* Ayora Subtle Border Line */
 
-  /* Mockup HTML Typography System */
-  --font-heading: 'EB Garamond', Georgia, serif;
-  --font-body: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-accent: 'Hanken Grotesk', sans-serif;
-  --font-display: 'EB Garamond', Georgia, serif;
+  /* Typography System */
+  --font-heading: var(--font-poppins), 'Poppins', sans-serif;
+  --font-hero: var(--font-poppins), 'Poppins', sans-serif;
+  --font-body: var(--font-poppins), 'Poppins', sans-serif;
+}
+
+body,
+html,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-poppins), 'Poppins', sans-serif;
 }
 
 /* Home treatments reference section */
@@ -71,10 +97,10 @@
   align-items: center;
   gap: 20px;
   color: #a87534;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  line-height: 1;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
@@ -120,9 +146,9 @@
 .home-page .treatments-showcase-head h2 {
   margin-top: 24px;
   color: #000a04;
-  font-size: clamp(38px, 4.2vw, 70px);
+  font-size: clamp(32px, 3.5vw, 48px);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.18;
   text-wrap: balance;
 }
 
@@ -153,10 +179,10 @@
 .home-page .treatments-showcase-head p {
   max-width: 780px;
   margin: 18px 0 0;
-  color: #434a47 !important;
-  font-size: 18px !important;
+  color: #555e59 !important;
+  font-size: clamp(15px, 1.1vw, 17px) !important;
   font-weight: 400 !important;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 /* Trust Highlights Ribbon */
@@ -764,7 +790,7 @@
   }
 
   .home-page .treatments-showcase-head h2 {
-    font-size: clamp(38px, 9vw, 54px);
+    font-size: clamp(28px, 6vw, 40px);
   }
 
   .home-page .treatments-showcase-head p {
@@ -2480,8 +2506,7 @@ a.inner-card:hover {
 .about-premium-page p,
 .about-premium-page li,
 .about-premium-page span,
-.about-premium-page a {
-}
+.about-premium-page a {}
 
 .about-premium-hero {
   position: relative;
@@ -3176,7 +3201,7 @@ a.inner-card:hover {
   line-height: 1.14;
 }
 
-.about-story-copy h2 em {
+.about-story-copy h2 span {
   color: #a87534;
   font-weight: 500;
 }
@@ -5127,4 +5152,3 @@ p {
 .hero-actions {
   margin-top: 27px;
 }
-

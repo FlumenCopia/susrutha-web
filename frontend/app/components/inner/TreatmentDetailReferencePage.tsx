@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getPublicDoctors, getPublicBranches, getImageDisplayUrl } from "../../services/api";
 
 type TreatmentDetailReferencePageProps = {
@@ -108,10 +109,14 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
     resolveRelations();
   }, [treatment]);
 
-  const categoryName = treatment.category || "AYURVEDIC THERAPY";
+  const categoryName = treatment.category || "";
   const subtitle = treatment.slug === "panchakarma" ? "The Ultimate Ayurvedic Detox" : treatment.shortDescription || treatment.meta || "";
-  const duration = treatment.slug === "panchakarma" ? "7 - 21 Days" : treatment.durationMinutes ? `${treatment.durationMinutes} Mins` : "45 - 60 Mins";
-  const recommendedDays = treatment.recommendedDays ? `${treatment.recommendedDays} Days` : null;
+  const duration = treatment.durationMinutes
+    ? `${treatment.durationMinutes}${typeof treatment.durationMinutes === 'number' || !isNaN(Number(treatment.durationMinutes)) ? ' Mins' : ''}`
+    : null;
+  const recommendedDays = treatment.recommendedDays
+    ? `${treatment.recommendedDays}${typeof treatment.recommendedDays === 'number' || !isNaN(Number(treatment.recommendedDays)) ? ' Days' : ''}`
+    : null;
   const bannerImage = getTreatmentDisplayImage(treatment);
 
   const benefitCards = Array.isArray(treatment.benefits) && treatment.benefits.length > 0
@@ -211,9 +216,38 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
       <section className="condition-detail-banner" aria-labelledby="treatment-detail-title">
         <div className="condition-detail-container">
           <div className="condition-detail-copy">
-            <div className="condition-detail-eyebrow">
-              <span>{categoryName.toUpperCase()}</span>
+            {/* Back to All Treatments Navigation Button */}
+            <div style={{ marginBottom: "20px" }}>
+              <Link
+                href="/treatments"
+                className="treatment-back-btn"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  color: "#6b4f1d",
+                  textDecoration: "none",
+                  padding: "8px 18px",
+                  borderRadius: "999px",
+                  background: "#ffffff",
+                  border: "1.5px solid #ded3c5",
+                  boxShadow: "0 2px 8px rgba(71, 50, 26, 0.05)",
+                  transition: "all 0.2s ease",
+                  cursor: "pointer",
+                }}
+              >
+                <ArrowLeft size={16} strokeWidth={2.4} />
+                <span>Back to All Treatments</span>
+              </Link>
             </div>
+
+            {categoryName ? (
+              <div className="condition-detail-eyebrow">
+                <span>{categoryName.toUpperCase()}</span>
+              </div>
+            ) : null}
 
             <h1 id="treatment-detail-title" style={{ fontSize: "clamp(32px, 3.5vw, 48px)", fontWeight: 800, color: "#1a221f", margin: "0 0 16px" }}>
               {treatment.title}
@@ -227,10 +261,15 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
 
             {/* Quick Metrics Bar */}
             <div style={{ display: "inline-flex", gap: "20px", background: "#ffffff", padding: "14px 24px", borderRadius: "16px", border: "1px solid #ebdccb", boxShadow: "0 6px 20px rgba(71, 50, 26, 0.05)", margin: "0 0 28px", flexWrap: "wrap" }}>
-              <div>
-                <span style={{ display: "block", fontSize: "11px", textTransform: "uppercase", color: "#777", fontWeight: 700 }}>Duration</span>
-                <strong style={{ fontSize: "14px", color: "#111" }}>{duration}</strong>
-              </div>
+              {duration ? (
+                <>
+                  <div>
+                    <span style={{ display: "block", fontSize: "11px", textTransform: "uppercase", color: "#777", fontWeight: 700 }}>Duration</span>
+                    <strong style={{ fontSize: "14px", color: "#111" }}>{duration}</strong>
+                  </div>
+                  <div style={{ width: "1px", height: "32px", background: "#eee4d6" }} />
+                </>
+              ) : null}
 
               {recommendedDays && (
                 <>
@@ -263,7 +302,7 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
           </div>
 
           {/* Dedicated Right Visual Image Frame */}
-          <div className="condition-detail-visual" aria-hidden="true">
+          <div className="condition-detail-visual">
             <div className="condition-detail-media-frame">
               <Image
                 src={bannerImage}
@@ -273,11 +312,6 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
                 sizes="(max-width: 980px) 100vw, 48vw"
                 style={{ objectFit: "cover", objectPosition: "center" }}
               />
-              <div className="condition-detail-media-overlay" />
-              <div className="condition-detail-badge">
-                <span>Authentic Kerala Protocol</span>
-                <em>Physician Prescribed</em>
-              </div>
             </div>
           </div>
         </div>
@@ -385,7 +419,7 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "16px" }}>
                 {idealForItems.map((item: any, idx: number) => (
                   <div key={idx} style={{ background: "#ffffff", padding: "16px 20px", borderRadius: "16px", border: "1px solid #e8ded0" }}>
-                    <h4 style={{ fontSize: "15px", fontWeight: 700, color: "#111", margin: "0 0 4px" }}>{item.title}</h4>
+                    <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#111", margin: "0 0 4px" }}>{item.title}</h3>
                     {item.subtitle && item.subtitle !== "Physician-indicated for this clinical condition" && (
                       <p style={{ fontSize: "13px", color: "#666", margin: 0 }}>{item.subtitle}</p>
                     )}
@@ -410,7 +444,7 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
               {journeySteps.map((stepItem: any, idx: number) => (
                 <article key={idx} style={{ background: "#ffffff", padding: "24px", borderRadius: "20px", border: "1px solid #ebdccb", boxShadow: "0 8px 20px rgba(0,0,0,0.03)" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-                    <span style={{ fontSize: "28px", fontWeight: 900, color: "#b57a25", fontFamily: "serif" }}>{stepItem.step}</span>
+                    <span style={{ fontSize: "28px", fontWeight: 900, color: "#b57a25" }}>{stepItem.step}</span>
                     <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", background: "#fff6e5", color: "#b57a25", padding: "4px 10px", borderRadius: "999px" }}>
                       {stepItem.phase}
                     </span>
@@ -578,6 +612,7 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
 
         {/* Section 9: Consultation CTA Banner with Full Background Image */}
         <section
+          className="treatment-detail-cta-banner"
           style={{
             position: "relative",
             borderRadius: "28px",
@@ -625,12 +660,12 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
             </span>
 
             <h2
+              className="treatment-detail-cta-title"
               style={{
                 fontSize: "clamp(28px, 4vw, 42px)",
                 fontWeight: 900,
                 margin: "12px 0 18px",
                 color: "#ffffff",
-                fontFamily: "serif",
                 lineHeight: 1.2,
                 textShadow: "0 4px 16px rgba(0,0,0,0.8)",
               }}
@@ -638,7 +673,10 @@ export function TreatmentDetailReferencePage({ treatment }: TreatmentDetailRefer
               Ready to Begin Your Healing Journey?
             </h2>
 
-            <p style={{ fontSize: "18px", color: "#ffffff", fontWeight: 700, lineHeight: 1.6, marginBottom: "32px", textShadow: "0 2px 12px rgba(0,0,0,0.95)", opacity: 1 }}>
+            <p
+              className="treatment-detail-cta-text"
+              style={{ fontSize: "18px", color: "#ffffff", fontWeight: 700, lineHeight: 1.6, marginBottom: "32px", textShadow: "0 2px 12px rgba(0,0,0,0.95)", opacity: 1 }}
+            >
               Consult with our senior Ayurvedic physicians for an expert diagnosis and personalized treatment plan.
             </p>
 

@@ -1,7 +1,7 @@
 /* About Purpose Section - Modern Layout matching screenshot template */
 .ap-section {
   position: relative;
-  background-color: #f6f5f1;
+  background-color: #ffffff;
   padding: 100px 24px;
   width: 100%;
   box-sizing: border-box;
@@ -61,7 +61,6 @@
 }
 
 .ap-title {
-  font-family: inherit;
   font-size: 32px;
   font-weight: 600;
   color: #1a1a1a;
@@ -96,6 +95,19 @@
   color: #5a5a5a;
   margin: 0;
   max-width: 480px;
+}
+
+.ap-desc-ml {
+  font-size: 15px;
+  line-height: 1.85;
+  color: #2d2d2d;
+  margin-bottom: 12px;
+}
+
+.ap-desc-en {
+  font-size: 15px;
+  line-height: 1.68;
+  color: #5a5a5a;
 }
 
 .ap-actions {

@@ -15,11 +15,31 @@ type PackageData = {
 
 const PAGE_SIZE = 6;
 
-export function PackagesGrid() {
-  const [packageList, setPackageList] = useState<PackageData[]>([]);
+function mapPackageCard(pkg: any): PackageData {
+  return {
+    slug: pkg.slug || pkg._id,
+    icon: pkg.icon || "lotus",
+    meta: pkg.meta || `${pkg.durationDays || 7} Days Care`,
+    title: pkg.title,
+    text: pkg.overview || pkg.subtitle || pkg.text || "",
+    isBackendData: true,
+  };
+}
+
+export function PackagesGrid({
+  initialPackages,
+  initialHasMore,
+}: {
+  initialPackages?: any[];
+  initialHasMore?: boolean;
+} = {}) {
+  const hasSsr = Array.isArray(initialPackages) && initialPackages.length > 0;
+  const [packageList, setPackageList] = useState<PackageData[]>(() =>
+    hasSsr ? initialPackages!.map(mapPackageCard) : []
+  );
   const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [hasMore, setHasMore] = useState<boolean>(hasSsr ? Boolean(initialHasMore) : true);
+  const [loading, setLoading] = useState<boolean>(!hasSsr);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const fetchPackagesBatch = async (targetPage: number, append: boolean = false) => {
@@ -31,14 +51,7 @@ export function PackagesGrid() {
       const rawData = Array.isArray(res) ? res : res.items || [];
       const pagination = (res as any).pagination || {};
 
-      const normalized: PackageData[] = rawData.map((pkg: any) => ({
-        slug: pkg.slug || pkg._id,
-        icon: pkg.icon || "lotus",
-        meta: pkg.meta || `${pkg.durationDays || 7} Days Care`,
-        title: pkg.title,
-        text: pkg.overview || pkg.subtitle || pkg.text || "",
-        isBackendData: true,
-      }));
+      const normalized: PackageData[] = rawData.map(mapPackageCard);
 
       if (append) {
         setPackageList((prev) => [...prev, ...normalized]);
@@ -46,7 +59,7 @@ export function PackagesGrid() {
         setPackageList(normalized);
       }
 
-      setHasMore(pagination.hasMore ?? (normalized.length === PAGE_SIZE));
+      setHasMore(pagination.hasMore ?? normalized.length === PAGE_SIZE);
     } catch (err) {
       console.error("Failed to load live packages:", err);
     } finally {
@@ -56,8 +69,9 @@ export function PackagesGrid() {
   };
 
   useEffect(() => {
+    if (hasSsr) return;
     fetchPackagesBatch(1, false);
-  }, []);
+  }, [hasSsr]);
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;

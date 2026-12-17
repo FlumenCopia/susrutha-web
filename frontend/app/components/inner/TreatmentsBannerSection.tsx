@@ -42,9 +42,9 @@ export function TreatmentsBannerSection() {
 
         <div className="treatment-hero-copy">
           <h1 id="treatment-reference-title">
-            <span className="treatment-title-line">Ancient Wisdom.</span>
+            <span className="treatment-title-line">Ancient Wisdom</span>
             <span className="treatment-title-line">
-              <em>Healing</em> for Today.
+              <em>Healing</em> for Today
             </span>
           </h1>
 
@@ -55,7 +55,6 @@ export function TreatmentsBannerSection() {
 
           <Link className="treatment-hero-cta" href="#treatment-categories">
             Explore Treatments
-            <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
       </div>

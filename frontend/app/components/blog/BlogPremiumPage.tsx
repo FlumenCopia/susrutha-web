@@ -3,12 +3,12 @@ import { BlogEngagementPanel } from "./BlogEngagementPanel";
 import { BlogHero } from "./BlogHero";
 import { FeaturedBlog } from "./FeaturedBlog";
 
-export function BlogPremiumPage() {
+export function BlogPremiumPage({ initialBlogs, initialHasMore }: { initialBlogs?: any[]; initialHasMore?: boolean } = {}) {
   return (
     <div className="blog-premium-page" style={{ background: "#ffffff" }}>
       <BlogHero />
-      <FeaturedBlog />
-      <BlogGrid />
+      <FeaturedBlog initialBlogs={initialBlogs} />
+      <BlogGrid initialBlogs={initialBlogs} initialHasMore={initialHasMore} />
       {/* <BlogEngagementPanel /> */}
     </div>
   );

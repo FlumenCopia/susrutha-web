@@ -13,13 +13,41 @@ function getArticleCardSize(index: number): "large" | "wide" | "standard" {
   return "standard";
 }
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 
-export function BlogGrid() {
-  const [articles, setArticles] = useState<any[]>([]);
+function mapBlogArticle(b: any, idx: number) {
+  return {
+    slug: b.slug || `blog-${idx}`,
+    title: b.title || b.name || "Ayurveda Blog",
+    category: b.category || "Wellness",
+    excerpt: b.excerpt || b.summary || b.meta || "",
+    image: getImageDisplayUrl(b.coverImage || b.image),
+    readTime: b.readTimeMinutes ? `${b.readTimeMinutes} min read` : "5 min read",
+    date: b.publishedAt
+      ? new Date(b.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+      : "Recent",
+    author: b.authorName || b.author || "Susrutha Team",
+    featured: b.isFeatured || false,
+    isBackendData: true,
+  };
+}
+
+export function BlogGrid({ initialBlogs, initialHasMore }: { initialBlogs?: any[]; initialHasMore?: boolean } = {}) {
+  const hasSsr = Array.isArray(initialBlogs) && initialBlogs.length > 0;
+  const [articles, setArticles] = useState<any[]>(() =>
+    hasSsr
+      ? [...initialBlogs!]
+          .sort((a: any, b: any) => {
+            const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return timeB - timeA;
+          })
+          .map(mapBlogArticle)
+      : []
+  );
   const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [hasMore, setHasMore] = useState<boolean>(hasSsr ? Boolean(initialHasMore) : true);
+  const [loading, setLoading] = useState<boolean>(!hasSsr);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const fetchBlogsBatch = async (targetPage: number, append: boolean = false) => {
@@ -31,18 +59,13 @@ export function BlogGrid() {
       const rawData = Array.isArray(res) ? res : res.items || [];
       const pagination = (res as any).pagination || {};
 
-      const normalized = rawData.map((b: any, idx: number) => ({
-        slug: b.slug || `blog-${idx}`,
-        title: b.title || b.name || "Ayurveda Blog",
-        category: b.category || "Wellness",
-        excerpt: b.excerpt || b.summary || b.meta || "",
-        image: getImageDisplayUrl(b.coverImage || b.image),
-        readTime: b.readTimeMinutes ? `${b.readTimeMinutes} min read` : "5 min read",
-        date: b.publishedAt ? new Date(b.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "Recent",
-        author: b.authorName || b.author || "Susrutha Team",
-        featured: b.isFeatured || false,
-        isBackendData: true,
-      }));
+      const sortedRaw = [...rawData].sort((a: any, b: any) => {
+        const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : (a.createdAt ? new Date(a.createdAt).getTime() : 0);
+        const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+        return timeB - timeA;
+      });
+
+      const normalized = sortedRaw.map(mapBlogArticle);
 
       if (append) {
         setArticles((prev) => [...prev, ...normalized]);
@@ -50,7 +73,10 @@ export function BlogGrid() {
         setArticles(normalized);
       }
 
-      setHasMore(pagination.hasMore ?? (normalized.length === PAGE_SIZE));
+      const hasMoreArticles = typeof pagination.hasMore === "boolean"
+        ? pagination.hasMore
+        : (pagination.totalPages ? targetPage < pagination.totalPages : rawData.length === PAGE_SIZE);
+      setHasMore(hasMoreArticles);
     } catch (err) {
       console.error("Failed to load live blogs:", err);
     } finally {
@@ -60,8 +86,9 @@ export function BlogGrid() {
   };
 
   useEffect(() => {
+    if (hasSsr) return;
     fetchBlogsBatch(1, false);
-  }, []);
+  }, [hasSsr]);
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;
@@ -101,7 +128,7 @@ export function BlogGrid() {
                 >
                   <Link href={`/blogs/${article.slug}`}>
                     <span className="blog-premium-card-image">
-                      <Image src={article.image} alt="" fill sizes="(max-width: 900px) 100vw, 32vw" />
+                      <Image src={article.image} alt={article.title} fill sizes="(max-width: 900px) 100vw, 32vw" />
                     </span>
                     <span className="blog-premium-card-body">
                       <span className="blog-premium-tag">{article.category}</span>

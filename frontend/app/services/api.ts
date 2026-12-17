@@ -1,10 +1,28 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1/public";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api/v1/public";
+
+export function isVideoFile(url?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  return /\.(mp4|webm|mov|m4v|ogg)$/i.test(url.trim());
+}
 
 export function getImageDisplayUrl(url?: string | null): string {
   if (!url || typeof url !== 'string' || url.trim() === '') return '';
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+  
+  if (url.includes('kowdiar')) {
+    const match = url.match(/(\d+)/);
+    const num = match ? match[1].padStart(2, '0') : '06';
+    return `/images/kowdiar_gallery_${num}.webp`;
+  }
+
   if (url.startsWith('/images/')) return url;
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1/public';
+  
+  const filename = url.split('/').pop() || '';
+  if (filename.startsWith('dr_') || filename.startsWith('doctor-') || filename.startsWith('founder-')) {
+    return `/images/${filename}`;
+  }
+
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api/v1/public';
   const hostBase = apiBase.replace(/\/api\/v1.*$/, '').replace(/\/+$/, '');
   const cleanPath = url.startsWith('/') ? url : `/${url}`;
   return `${hostBase}${cleanPath}`;
@@ -23,9 +41,12 @@ export type PaginatedResult<T> = {
 
 async function fetchApiData<T>(endpoint: string, defaultVal: T = [] as any): Promise<T> {
   try {
-    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-      cache: "no-store",
-    });
+    const fetchOpts: RequestInit =
+      typeof window === "undefined"
+        ? ({ next: { revalidate: 120 } } as RequestInit)
+        : { cache: "no-store" };
+
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, fetchOpts);
     if (!res.ok) {
       return defaultVal;
     }
@@ -43,7 +64,12 @@ async function fetchApiData<T>(endpoint: string, defaultVal: T = [] as any): Pro
 export async function fetchApiDataWithPagination<T>(endpoint: string): Promise<PaginatedResult<T>> {
   const defaultMeta = { total: 0, page: 1, limit: 8, totalPages: 1, hasMore: false };
   try {
-    const res = await fetch(`${API_BASE_URL}${endpoint}`, { cache: "no-store" });
+    const fetchOpts: RequestInit =
+      typeof window === "undefined"
+        ? ({ next: { revalidate: 120 } } as RequestInit)
+        : { cache: "no-store" };
+
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, fetchOpts);
     if (!res.ok) return { items: [], pagination: defaultMeta };
     const json = await res.json();
     if (json.success && json.data !== undefined) {
@@ -53,7 +79,7 @@ export async function fetchApiDataWithPagination<T>(endpoint: string): Promise<P
       const page = rawMeta.page ?? 1;
       const limit = rawMeta.limit ?? (items.length || 8);
       const totalPages = rawMeta.totalPages ?? (Math.ceil(total / limit) || 1);
-      const hasMore = page < totalPages;
+      const hasMore = rawMeta.hasMore ?? (rawMeta.totalPages !== undefined ? page < rawMeta.totalPages : items.length === limit);
 
       return {
         items,
@@ -96,6 +122,31 @@ export async function getPublicDoctorBySlug(slug: string) {
   if (data) return data;
   const all = await getPublicDoctors();
   return Array.isArray(all) ? all.find((d: any) => d.slug === slug || d._id === slug || d.id === slug) || null : null;
+}
+
+export async function getPublicAppointmentAvailability(params: {
+  branchId?: string;
+  branchCode?: string;
+  doctorId?: string;
+  doctorName?: string;
+  date: string;
+}) {
+  const sp = new URLSearchParams();
+  if (params.branchId) sp.set("branchId", params.branchId);
+  if (params.branchCode) sp.set("branchCode", params.branchCode);
+  if (params.doctorId) sp.set("doctorId", params.doctorId);
+  if (params.doctorName) sp.set("doctorName", params.doctorName);
+  sp.set("date", params.date);
+  try {
+    const res = await fetch(`${API_BASE_URL}/appointments/availability?${sp.toString()}`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.success ? json.data : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getPublicTreatmentCategories() {
@@ -231,11 +282,35 @@ export async function getPublicSettings() {
   return fetchApiData<Record<string, any>>("/settings", {});
 }
 
-export async function submitContactEnquiry(payload: { name: string; phone: string; email?: string; subject?: string; message?: string; branchId?: string; leadType?: string; preferredDate?: string }) {
+export async function submitContactEnquiry(payload: {
+  name: string;
+  phone: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+  branchId?: string;
+  leadType?: string;
+  packageId?: string;
+  treatmentId?: string;
+  doctorId?: string;
+  preferredDate?: string;
+  preferredTimeSlot?: string;
+}) {
   const res = await fetch(`${API_BASE_URL}/contact`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  return res.json();
+  const data = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, ...(data || {}) };
+}
+
+export async function submitAppointmentBooking(payload: Record<string, any>) {
+  const res = await fetch(`${API_BASE_URL}/appointment`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, ...(data || {}) };
 }
