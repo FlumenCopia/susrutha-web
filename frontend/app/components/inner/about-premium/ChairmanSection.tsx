@@ -25,7 +25,7 @@ export function ChairmanSection() {
         <div className="cm-right">
           <div className="cm-img-wrap">
             <Image
-            src="/ch.png"
+              src="/images/ch-heritage.webp"
               alt="Dr. Krishnankutty Nair"
               width={800}
               height={500}
