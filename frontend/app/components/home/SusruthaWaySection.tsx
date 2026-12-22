@@ -32,8 +32,8 @@ export function SusruthaWaySection() {
     },
     {
       type: "image",
-      src: "/images/opt_womens_health.jpg",
-      alt: "Relaxing wellness massage treatment",
+      src: "/images/susrutha-treatment-droni.webp",
+      alt: "Traditional wooden Ayurvedic droni treatment table with brass oil vessels",
     },
     {
       type: "text",
@@ -45,13 +45,13 @@ export function SusruthaWaySection() {
     {
       type: "image",
       src: "/images/susrutha-floral-uruli.webp",
-      alt: "Natural spa essentials, bamboo and towels",
+      alt: "Brass uruli with fresh flowers at Susrutha Ayurveda",
     },
     // Row 2
     {
       type: "image",
-      src: "/images/opt_skin_allergies.jpg",
-      alt: "Expert holistic facial and skin treatment",
+      src: "/images/susrutha-herbal-medicines.webp",
+      alt: "Authentic Susrutha classical Ayurvedic herbal formulations",
     },
     {
       type: "text",
@@ -62,8 +62,8 @@ export function SusruthaWaySection() {
     },
     {
       type: "image",
-      src: "/images/treatment-njavarakizhi.webp",
-      alt: "Traditional Ayurvedic herbal pouch massage",
+      src: "/images/susrutha-cottage-suite.webp",
+      alt: "Deluxe cottage suite for residential Ayurvedic wellness packages",
     },
     {
       type: "text",
