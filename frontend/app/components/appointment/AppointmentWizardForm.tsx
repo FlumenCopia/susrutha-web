@@ -61,6 +61,14 @@ const defaultTimeSlots = [
   { id: "slot-12", label: "04:30 PM", period: "Evening", isBooked: false, status: "AVAILABLE" },
 ];
 
+function isKowdiarBranch(branch: any): boolean {
+  if (!branch) return false;
+  const code = String(branch.code || branch.id || "").toUpperCase();
+  const name = String(branch.name || "").toLowerCase();
+  const type = String(branch.type || "").toUpperCase();
+  return code === "KDR" || code === "KWR" || name.includes("kowdiar") || type === "CITY_CLINIC";
+}
+
 function AppointmentWizardContent() {
   const searchParams = useSearchParams();
   const doctorQuery = searchParams.get("doctor") || searchParams.get("doctorId") || searchParams.get("doc");
@@ -140,6 +148,7 @@ function AppointmentWizardContent() {
         ]);
 
         let initialBranchCode = "kattakada";
+        let initialIsKowdiar = false;
         if (Array.isArray(apiBranches) && apiBranches.length > 0) {
           const mappedBranches = apiBranches.map((b: any) => ({
             id: b.code ? b.code.toLowerCase() : (b._id || b.id),
@@ -160,6 +169,7 @@ function AppointmentWizardContent() {
             : mappedBranches[0];
           const activeBranch = matchBranch || mappedBranches[0];
           initialBranchCode = activeBranch.code || activeBranch.id;
+          initialIsKowdiar = isKowdiarBranch(activeBranch);
           setSelectedBranchId(activeBranch.id);
         }
 
@@ -228,9 +238,11 @@ function AppointmentWizardContent() {
             const matchPkg = pkgData.find((p: any) => p.slug === packageQuery || p._id === packageQuery || p.title.toLowerCase().includes(packageQuery.toLowerCase()));
             if (matchPkg) {
               setSelectedPackageId(matchPkg._id || matchPkg.slug);
-              setBookingMode("PACKAGE");
-              if (durationQuery) setSelectedDurationDays(Number(durationQuery) || 14);
-              setAutoSelectedMsg(`Auto-selected Care Package: ${matchPkg.title}`);
+              if (!initialIsKowdiar) {
+                setBookingMode("PACKAGE");
+                if (durationQuery) setSelectedDurationDays(Number(durationQuery) || 14);
+                setAutoSelectedMsg(`Auto-selected Care Package: ${matchPkg.title}`);
+              }
             } else {
               setSelectedPackageId(pkgData[0]._id || pkgData[0].slug);
             }
@@ -360,6 +372,15 @@ function AppointmentWizardContent() {
     () => branches.find((b) => b.id === selectedBranchId || b._id === selectedBranchId) || branches[0] || null,
     [branches, selectedBranchId]
   );
+
+  const isKowdiarSelected = useMemo(() => isKowdiarBranch(selectedBranch), [selectedBranch]);
+
+  useEffect(() => {
+    if (isKowdiarSelected && bookingMode === "PACKAGE") {
+      setBookingMode("DOCTOR");
+      setAutoSelectedMsg(null);
+    }
+  }, [isKowdiarSelected, bookingMode]);
 
   const selectedSpecialty = useMemo(
     () => specialties.find((s) => s.id === selectedSpecialtyId) || specialties[0] || null,
@@ -720,30 +741,32 @@ function AppointmentWizardContent() {
               <span>Doctor OPD</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => { setBookingMode("PACKAGE"); setAutoSelectedMsg(null); }}
-              style={{
-                flex: 1,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                padding: "10px 14px",
-                borderRadius: "999px",
-                border: "none",
-                background: bookingMode === "PACKAGE" ? "linear-gradient(135deg, rgb(154, 101, 40) 0%, rgb(196, 146, 42) 100%)" : "transparent",
-                color: bookingMode === "PACKAGE" ? "#ffffff" : "#665544",
-                fontWeight: 700,
-                fontSize: "13px",
-                cursor: "pointer",
-                boxShadow: bookingMode === "PACKAGE" ? "0 4px 14px rgba(154, 101, 40, 0.35)" : "none",
-                transition: "all 0.25s ease",
-              }}
-            >
-              <Sparkles size={14} />
-              <span>Care Package</span>
-            </button>
+            {!isKowdiarSelected && (
+              <button
+                type="button"
+                onClick={() => { setBookingMode("PACKAGE"); setAutoSelectedMsg(null); }}
+                style={{
+                  flex: 1,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  padding: "10px 14px",
+                  borderRadius: "999px",
+                  border: "none",
+                  background: bookingMode === "PACKAGE" ? "linear-gradient(135deg, rgb(154, 101, 40) 0%, rgb(196, 146, 42) 100%)" : "transparent",
+                  color: bookingMode === "PACKAGE" ? "#ffffff" : "#665544",
+                  fontWeight: 700,
+                  fontSize: "13px",
+                  cursor: "pointer",
+                  boxShadow: bookingMode === "PACKAGE" ? "0 4px 14px rgba(154, 101, 40, 0.35)" : "none",
+                  transition: "all 0.25s ease",
+                }}
+              >
+                <Sparkles size={14} />
+                <span>Care Package</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -817,6 +840,9 @@ function AppointmentWizardContent() {
                             onClick={() => {
                               setSelectedBranchId(branch.id);
                               setAutoSelectedMsg(null);
+                              if (isKowdiarBranch(branch) && bookingMode === "PACKAGE") {
+                                setBookingMode("DOCTOR");
+                              }
                             }}
                           >
                             <div className="branch-card-thumb">
