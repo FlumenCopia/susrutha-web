@@ -13,7 +13,7 @@ const facilityPrograms = [
   {
     title: "Inpatient Residential Care",
     text: "Serene, well-ventilated rooms with round-the-clock nursing care and Sattvic meals.",
-    image: "/images/ayurveda-hospital-garden.webp",
+    image: "/images/susrutha-cottage-suite.webp",
   },
 ];
 

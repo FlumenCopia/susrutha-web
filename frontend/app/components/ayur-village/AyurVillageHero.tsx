@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AyurVillageIcon } from "./AyurVillageIcon";
 
 const ayurVillageHeroFeatures = [
-  { icon: "lotus", title: "Authentic Gramam Setting", text: "Serene village environment dedicated to classical healing.", image: "/images/village_feature_nature.jpg" },
+  { icon: "lotus", title: "Authentic Gramam Setting", text: "Serene village environment dedicated to classical healing.", image: "/images/susrutha-gramam-greenery.webp" },
   { icon: "leaf", title: "Sattvic Nutrition", text: "Fresh organic meals prepared strictly according to Vaidya recommendations.", image: "/images/about-purpose-mission-bowl.webp" },
 ];
 
@@ -12,7 +12,7 @@ export function AyurVillageHero() {
     <section className="ayur-village-hero">
       <Image
         className="ayur-village-hero-bg"
-        src="/images/ayurveda-village-path.webp"
+        src="/images/susrutha-village-walkway.webp"
         alt="Traditional Kerala Ayurveda Gramam cottages surrounded by greenery"
         fill
         priority

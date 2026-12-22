@@ -11,7 +11,7 @@ const ecosystemValues: Array<{ icon: EcosystemIconName; title: string }> = [
 export function EcosystemCTA() {
   return (
     <section className="ecosystem-cta">
-      <Image src="/images/treatment-herbal-medicine.webp" alt="Ayurvedic herbs and mortar" fill sizes="100vw" />
+      <Image src="/images/susrutha-herbal-medicines.webp" alt="Ayurvedic herbs and mortar" fill sizes="100vw" />
       <div className="ecosystem-cta-copy">
         <h2>
           One vision.

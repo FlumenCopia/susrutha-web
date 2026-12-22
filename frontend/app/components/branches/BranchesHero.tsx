@@ -39,7 +39,7 @@ export function BranchesHero() {
     <section className="conditions-hero-serene" aria-labelledby="branches-title">
       <div
         className="conditions-hero-serene-bg"
-        style={{ backgroundImage: `url('/images/ayurveda-hospital-garden.webp')` }}
+        style={{ backgroundImage: `url('/images/susrutha-campus-dusk.webp')` }}
       />
       <div className="conditions-hero-serene-overlay" />
 

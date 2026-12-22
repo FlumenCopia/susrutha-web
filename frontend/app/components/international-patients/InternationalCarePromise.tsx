@@ -29,7 +29,7 @@ export function InternationalCarePromise() {
       </div>
 
       <div className="international-promise-visual">
-        <Image src="/images/treatment-herbal-medicine.webp" alt="Ayurvedic mortar and herbs" fill sizes="280px" />
+        <Image src="/images/susrutha-herbal-medicines.webp" alt="Ayurvedic mortar and herbs" fill sizes="280px" />
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ export function EcosystemHero() {
     <section className="conditions-hero-serene ecosystem-hero-serene" aria-labelledby="ecosystem-title">
       <div
         className="conditions-hero-serene-bg"
-        style={{ backgroundImage: `url('/images/hero-courtyard-ayurveda-v2.webp')` }}
+        style={{ backgroundImage: `url('/images/susrutha-hero-campus.webp')` }}
       />
       <div className="conditions-hero-serene-overlay" />
 

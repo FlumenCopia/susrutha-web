@@ -25,8 +25,8 @@ const defaultFacilityPhotos = [
   "/images/kowdiar_gallery_01.webp",
   "/images/treatment-panchakarma.webp",
   "/images/kowdiar_gallery_03.webp",
-  "/images/ayurveda-hospital-garden.webp",
-  "/images/about-purpose-still-life.webp",
+  "/images/susrutha-campus-dusk.webp",
+  "/images/susrutha-floral-uruli.webp",
   "/images/treatment-kati-vasti.webp",
 ];
 

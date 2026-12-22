@@ -26,14 +26,14 @@ const showcaseMilestones: ShowcaseMilestone[] = [
     title: "Ayurveda Village",
     copy: "Gramam cottages opened for holistic living experience.",
     icon: "leaf",
-    image: "/images/ayurveda-hospital-garden.webp",
+    image: "/images/susrutha-cottage-front.webp",
   },
   {
     year: "2012",
     title: "Partnership",
     copy: "Registered partnership firm strengthening our mission.",
     icon: "partnership",
-    image: "/images/about-purpose-still-life.webp",
+    image: "/images/susrutha-floral-uruli.webp",
   },
   {
     year: "2013",
@@ -168,7 +168,7 @@ export function AboutMilestoneShowcaseSection() {
         </div>
         <div className="milestone-showcase-image">
           <Image
-            src="/images/about-purpose-still-life.webp"
+            src="/images/susrutha-floral-uruli.webp"
             alt="Ayurvedic mortar and herbs"
             width={900}
             height={520}

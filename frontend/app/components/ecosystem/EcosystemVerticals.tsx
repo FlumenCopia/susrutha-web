@@ -18,7 +18,7 @@ export function EcosystemVerticals() {
             return {
               title: d.name || d.title || "Vertical",
               text: d.overview || d.description || d.tagline || "",
-              image: getImageDisplayUrl(d.coverImage || d.image || "/images/ayurveda-village-path.webp"),
+              image: getImageDisplayUrl(d.coverImage || d.image || "/images/susrutha-village-walkway.webp"),
               href: d.slug ? `/treatments/${d.slug}` : "/treatments",
               icon: "hospital",
               since: d.establishedYear ? `EST. ${d.establishedYear}` : "EST. 2004",

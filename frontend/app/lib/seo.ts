@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://susruthaayurveda.com";
 export const SITE_NAME = "Susrutha Ayurveda";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/hero-courtyard-ayurveda-v2.webp`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/susrutha-hero-campus.webp`;
 
 export const HOSPITAL_NAP = {
   brandName: "Susrutha Ayurveda",

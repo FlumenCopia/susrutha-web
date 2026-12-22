@@ -10,7 +10,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Authentic Kerala Ayurveda medical care in Thiruvananthapuram, India. Medical visa assistance, Trivandrum (TRV) airport transfers, 7/14/21-day residential Panchakarma & English care.",
   path: "/international-patients",
-  image: "/images/ayurveda-village-path.webp",
+  image: "/images/susrutha-village-walkway.webp",
   imageAlt: "International Patients Care at Susrutha Ayurveda Kerala India",
   keywords: [
     "best ayurvedic hospital in india",

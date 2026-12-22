@@ -92,7 +92,7 @@ export function InternationalPatientsPage() {
       <section className="conditions-hero-serene" aria-labelledby="international-patients-title">
         <div
           className="conditions-hero-serene-bg"
-          style={{ backgroundImage: `url('/images/ayurveda-village-path.webp')` }}
+          style={{ backgroundImage: `url('/images/susrutha-village-walkway.webp')` }}
         />
         <div className="conditions-hero-serene-overlay" />
 
@@ -489,7 +489,7 @@ export function InternationalPatientsPage() {
           loop
           muted
           playsInline
-          poster="/images/about-susrutha-wellness.webp"
+          poster="/images/susrutha-cottage-twilight.webp"
           className="international-welcome-bg"
         >
           <source src="/bannervideo.mp4" type="video/mp4" />

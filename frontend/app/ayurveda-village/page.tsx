@@ -10,7 +10,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Experience classical Panchakarma and holistic wellness in traditional Kerala cottages surrounded by nature near Thiruvananthapuram (20 km from TRV Airport).",
   path: "/ayurveda-village",
-  image: "/images/ayurveda-village-path.webp",
+  image: "/images/susrutha-village-walkway.webp",
   imageAlt: "Susrutha Ayurveda Gramam Wellness Retreat in Kerala",
   keywords: [
     "ayurveda village kerala",

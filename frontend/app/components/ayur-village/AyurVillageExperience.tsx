@@ -13,7 +13,7 @@ export function AyurVillageExperience() {
     <section className="ayur-village-experience">
       <div className="ayur-village-video-card">
         <Image
-          src="/images/legacy-verandah.webp"
+          src="/images/susrutha-cottage-verandah.webp"
           alt="Ayurveda Gramam garden path and traditional cottage"
           fill
           sizes={experienceImageSizes}

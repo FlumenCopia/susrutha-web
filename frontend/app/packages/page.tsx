@@ -13,7 +13,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Explore 7-day, 14-day & 21-day residential and daycare Kerala Ayurvedic packages: Rejuvenation, Spine & Joint Care, Stress Relief & Postnatal Care in Thiruvananthapuram.",
   path: "/packages",
-  image: "/images/about-purpose-still-life.webp",
+  image: "/images/susrutha-floral-uruli.webp",
   imageAlt: "Panchakarma & Wellness Care Packages at Susrutha Ayurveda Kerala",
   keywords: [
     "ayurvedic packages kerala",

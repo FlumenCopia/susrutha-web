@@ -10,7 +10,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Discover Susrutha's integrated Ayurveda ecosystem across Thiruvananthapuram, Kerala: inpatient hospital, Panchakarma, pharmacy, nursing education, and charitable care.",
   path: "/departments",
-  image: "/images/hero-courtyard-ayurveda-v2.webp",
+  image: "/images/susrutha-hero-campus.webp",
   imageAlt: "Susrutha Ayurveda Clinical Ecosystem and Departments",
   keywords: [
     "susrutha ayurveda departments",

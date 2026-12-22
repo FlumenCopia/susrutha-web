@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/hero-courtyard-ayurveda-v2.webp",
+        url: "/images/susrutha-hero-campus.webp",
         width: 1200,
         height: 630,
         alt: "Susrutha Ayurveda Hospital & Clinic Thiruvananthapuram",
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
     title: "Susrutha Ayurveda | Ayurvedic Hospital in Trivandrum & Kowdiar",
     description:
       "Authentic Panchakarma, spine & joint care, and stroke rehabilitation in Thiruvananthapuram, Kerala.",
-    images: ["/images/hero-courtyard-ayurveda-v2.webp"],
+    images: ["/images/susrutha-hero-campus.webp"],
   },
   verification: {
     google: "oiolOARtO3TLSzq2FSX5dxhWsmBJowVSUfWNbziAUis",

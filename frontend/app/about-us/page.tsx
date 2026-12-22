@@ -10,7 +10,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Founded by Prof. Dr. Krishnankutty Nair (Ex-HoD Panchakarma, Govt. Ayurveda College, Trivandrum), Susrutha blends classical Kerala Ayurveda with clinical excellence across Kowdiar & Kattakada.",
   path: "/about-us",
-  image: "/images/about-susrutha-wellness.webp",
+  image: "/images/susrutha-cottage-twilight.webp",
   imageAlt: "Susrutha Institute of Ayurvedic Sciences Heritage and Courtyard",
   keywords: [
     "about susrutha ayurveda",

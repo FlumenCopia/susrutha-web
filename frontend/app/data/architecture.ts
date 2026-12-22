@@ -228,7 +228,7 @@ export const treatments = [
     title: "Nasya",
     meta: "20 - 30 mins",
     text: "Nasal therapy used in guided care for sinus clearance, head and neck balance, and respiratory comfort.",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
   },
   {
     slug: "pizhichil",
@@ -277,7 +277,7 @@ export const treatments = [
     title: "Child Care",
     meta: "Paediatric Ayurveda",
     text: "Gentle care plans for immunity, digestion, growth milestones, recurrent allergies, and child wellness.",
-    image: "/images/about-susrutha-wellness.webp",
+    image: "/images/susrutha-cottage-twilight.webp",
   },
   {
     slug: "orthopaedics",
@@ -298,7 +298,7 @@ export const treatments = [
     title: "Skin Care",
     meta: "Dermatology and wellness",
     text: "Internal and external therapies for skin balance, inflammation, sensitivity, and recurrent dermatological concerns.",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
   },
   {
     slug: "lifestyle-disorders",
@@ -333,7 +333,7 @@ export const treatments = [
     title: "Herbal Medicine",
     meta: "Classical formulations",
     text: "Customized prescriptions and pharmacy support aligned to diagnosis, constitution, and treatment goals.",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
   },
 ];
 

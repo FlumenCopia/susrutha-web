@@ -56,7 +56,7 @@ export function getKattakadaHospitalNode() {
     "url": HOSPITAL_NAP.kattakada.url,
     "mainEntityOfPage": HOSPITAL_NAP.kattakada.url,
     "logo": `${SITE_URL}/images/logo.webp`,
-    "image": `${SITE_URL}/images/hero-courtyard-ayurveda-v2.webp`,
+    "image": `${SITE_URL}/images/susrutha-hero-campus.webp`,
     "description":
       "Authentic Kerala Ayurveda 40-bed inpatient hospital and clinical research institute in Kattakada, Thiruvananthapuram. Specializing in classical Panchakarma, non-surgical spine and disc bulge rehabilitation, stroke recovery, and arthritis care.",
     "telephone": HOSPITAL_NAP.kattakada.mobile,

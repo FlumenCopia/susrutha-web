@@ -15,7 +15,7 @@ const approachSteps = [
   {
     number: "03",
     title: "Internal medicines tailored to stage and Agni",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
   },
   {
     number: "04",

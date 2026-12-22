@@ -54,7 +54,7 @@ export function InternationalHero() {
 
       <div className="international-hero-visual">
         <Image
-          src="/images/ayurveda-village-path.webp"
+          src="/images/susrutha-village-walkway.webp"
           alt="Traditional Kerala Ayurveda Gramam cottages in a peaceful garden"
           fill
           priority

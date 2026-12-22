@@ -19,7 +19,7 @@ export function HeroBanner({
   subtitle = "Authentic Kerala Ayurveda Hospital & Panchakarma Clinic in Kowdiar and Kattakada, Thiruvananthapuram. Physician-led Panchakarma, spine & disc bulge care, joint therapy, and stroke rehabilitation.",
   buttonText = "BOOK AN APPOINTMENT",
   buttonLink = "/appointment",
-  imageSrc = "/images/hero-courtyard-ayurveda-v2.webp",
+  imageSrc = "/images/susrutha-hero-campus.webp",
   videoSrc = "/bannervideo.mp4",
 }: HeroBannerProps) {
   const [fallbackImg, setFallbackImg] = useState(imageSrc);
@@ -55,7 +55,7 @@ export function HeroBanner({
             sizes="100vw"
             className={`ayora-hero-img ${videoPlaying ? "fade-out" : "active"}`}
             style={{ objectFit: "cover" }}
-            onError={() => setFallbackImg("/images/about-susrutha-wellness.webp")}
+            onError={() => setFallbackImg("/images/susrutha-cottage-twilight.webp")}
           />
           {videoSrc && !videoError && (
             <video

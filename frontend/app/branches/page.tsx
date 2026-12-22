@@ -13,7 +13,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Visit Susrutha Ayurveda in Thiruvananthapuram: Executive OP Clinic in Kowdiar (Urban Heights, Opp. Income Tax Office) and 40-Bed Inpatient Hospital Campus in Kattakada.",
   path: "/branches",
-  image: "/images/ayurveda-hospital-garden.webp",
+  image: "/images/susrutha-campus-dusk.webp",
   imageAlt: "Susrutha Ayurveda Branches in Kowdiar and Kattakada, Thiruvananthapuram",
   keywords: [
     "ayurvedic clinic in kowdiar",

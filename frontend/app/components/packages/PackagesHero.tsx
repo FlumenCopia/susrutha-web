@@ -25,7 +25,7 @@ export function PackagesHero() {
     <section className="packages-hero">
       <Image
         className="packages-hero-bg"
-        src="/images/about-purpose-still-life.webp"
+        src="/images/susrutha-floral-uruli.webp"
         alt="Ayurvedic herbs, brass vessels, and therapy ingredients"
         fill
         priority

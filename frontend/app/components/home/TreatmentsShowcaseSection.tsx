@@ -79,7 +79,7 @@ const treatmentMetadata: Record<string, TreatmentMeta> = {
     badge: "Nasal Therapy",
     benefits: ["Sinus Clearance", "Headache Relief", "Mental Alertness"],
     iconType: "leaf",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
     copy: "Nasal administration of medicated oils to clear respiratory and cranial passages.",
   },
   pizhichil: {
@@ -139,7 +139,7 @@ const treatmentMetadata: Record<string, TreatmentMeta> = {
     badge: "Gynaecology Care",
     benefits: ["Hormonal Balance", "Antenatal Support", "Postnatal Recovery"],
     iconType: "lotus",
-    image: "/images/ayurveda-village-path.webp",
+    image: "/images/susrutha-village-walkway.webp",
     copy: "Comprehensive Ayurveda-led care plans for every stage of womanhood.",
   },
   "child-care": {
@@ -149,7 +149,7 @@ const treatmentMetadata: Record<string, TreatmentMeta> = {
     badge: "Paediatric Care",
     benefits: ["Immunity Strengthening", "Digestive Health", "Healthy Growth"],
     iconType: "sprout",
-    image: "/images/ayurveda-hospital-garden.webp",
+    image: "/images/susrutha-campus-dusk.webp",
     copy: "Gentle natural therapies for growing children, immune defense, and digestion.",
   },
   orthopaedics: {
@@ -179,7 +179,7 @@ const treatmentMetadata: Record<string, TreatmentMeta> = {
     badge: "Dermatology",
     benefits: ["Natural Radiance", "Eczema & Psoriasis", "Inflammation Relief"],
     iconType: "leaf",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
     copy: "Internal cleansing and external herbal pastes for chronic skin healing.",
   },
   "lifestyle-disorders": {
@@ -229,7 +229,7 @@ const treatmentMetadata: Record<string, TreatmentMeta> = {
     badge: "Pure Formulations",
     benefits: ["Authentic Extracts", "Custom Formulations", "Zero Additives"],
     iconType: "mortar",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
     copy: "Classical physician-prescribed herbal rasayanas and Kashayams.",
   },
 };

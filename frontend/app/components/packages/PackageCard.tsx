@@ -18,7 +18,7 @@ type PackageCardProps = {
 
 const PACKAGE_IMAGES: Record<string, string> = {
   "neck-pain-care-package": "/images/treatment-kati-vasti.webp",
-  "ano-rectal-care-package-piles-fistula": "/images/village_feature_treatment.jpg",
+  "ano-rectal-care-package-piles-fistula": "/images/susrutha-treatment-droni.webp",
   "low-back-pain-care-package": "/images/opt_spine_joint.jpg",
   "rejuvenation-package": "/images/treatment-panchakarma.webp",
   "post-natal-care-package-op-ip": "/images/opt_womens_health.jpg",
@@ -39,7 +39,7 @@ function getPackageImage(slug: string, title: string, itemImage?: string): strin
 
   const lowerTitle = title.toLowerCase();
   if (lowerTitle.includes("neck") || lowerTitle.includes("cervical")) return "/images/treatment-kati-vasti.webp";
-  if (lowerTitle.includes("ano") || lowerTitle.includes("rectal") || lowerTitle.includes("piles") || lowerTitle.includes("fistula")) return "/images/village_feature_treatment.jpg";
+  if (lowerTitle.includes("ano") || lowerTitle.includes("rectal") || lowerTitle.includes("piles") || lowerTitle.includes("fistula")) return "/images/susrutha-treatment-droni.webp";
   if (lowerTitle.includes("back") || lowerTitle.includes("spine") || lowerTitle.includes("lumbar")) return "/images/opt_spine_joint.jpg";
   if (lowerTitle.includes("rejuvenat") || lowerTitle.includes("detox") || lowerTitle.includes("panchakarma")) return "/images/treatment-panchakarma.webp";
   if (lowerTitle.includes("natal") || lowerTitle.includes("women") || lowerTitle.includes("mother")) return "/images/opt_womens_health.jpg";

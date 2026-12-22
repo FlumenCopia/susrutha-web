@@ -15,7 +15,7 @@ const trendingArticles = [
     title: "Ahara Vihara: Ayurvedic Principles of Daily Nutrition & Digestion",
     category: "Nutrition",
     readTime: "5 min read",
-    image: "/images/treatment-herbal-medicine.webp",
+    image: "/images/susrutha-herbal-medicines.webp",
   },
 ];
 

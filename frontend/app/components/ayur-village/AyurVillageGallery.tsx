@@ -2,9 +2,9 @@ import Image from "next/image";
 import { AyurVillageIcon } from "./AyurVillageIcon";
 
 const ayurVillageGallery = [
-  { image: "/images/village_feature_heritage.jpg", alt: "Ayurveda Gramam garden pathway and heritage cottage" },
-  { image: "/images/village_feature_nature.jpg", alt: "Traditional cottage inpatient deluxe suite" },
-  { image: "/images/village_feature_treatment.jpg", alt: "Private Panchakarma treatment suite" },
+  { image: "/images/susrutha-heritage-cottage.webp", alt: "Ayurveda Gramam garden pathway and heritage cottage" },
+  { image: "/images/susrutha-cottage-suite.webp", alt: "Traditional cottage inpatient deluxe suite" },
+  { image: "/images/susrutha-treatment-droni.webp", alt: "Private Panchakarma treatment suite" },
   { image: "/images/banner_calm_retreat.jpg", alt: "Open air meditation & Yoga pavilion" },
 ];
 

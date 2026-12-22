@@ -10,7 +10,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Explore authentic Kerala Ayurveda therapy videos, patient stories, hospital campus photo archives, Panchakarma therapy showcases, and press updates at Susrutha Ayurveda.",
   path: "/gallery",
-  image: "/images/ayurveda-hospital-garden.webp",
+  image: "/images/susrutha-campus-dusk.webp",
   imageAlt: "Susrutha Ayurveda Hospital Photo & Video Gallery",
   keywords: [
     "susrutha ayurveda gallery",

@@ -10,7 +10,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Explore our 40-bed Kattakada hospital campus & Kowdiar outpatient clinic: classical Panchakarma suites, in-house herbal pharmacy, physiotherapy unit, yoga hall & AC suites.",
   path: "/facilities",
-  image: "/images/ayurveda-hospital-garden.webp",
+  image: "/images/susrutha-campus-dusk.webp",
   imageAlt: "Susrutha Ayurveda Hospital Facilities & Panchakarma Treatment Suites",
   keywords: [
     "ayurvedic hospital facilities trivandrum",

@@ -11,7 +11,7 @@ export function AboutPurposeSection() {
           <div className="ap-mission-card">
             <div className="ap-mission-img-wrap">
               <Image
-                src="/images/about-purpose-still-life.webp"
+                src="/images/susrutha-floral-uruli.webp"
                 alt="Our Mission"
                 width={600}
                 height={350}
@@ -42,7 +42,7 @@ export function AboutPurposeSection() {
         <div className="ap-right">
           <div className="ap-main-img-wrap">
             <Image
-              src="/images/about-susrutha-wellness.webp"
+              src="/images/susrutha-cottage-twilight.webp"
               alt="Ayurveda Care Facility"
               width={800}
               height={500}

@@ -44,7 +44,7 @@ export function SusruthaWaySection() {
     },
     {
       type: "image",
-      src: "/images/about-purpose-still-life.webp",
+      src: "/images/susrutha-floral-uruli.webp",
       alt: "Natural spa essentials, bamboo and towels",
     },
     // Row 2

@@ -49,7 +49,7 @@ export function AboutPreviewSection() {
         <div className="about-susrutha-image-wrap">
           <div className="about-susrutha-image">
             <Image
-              src="/images/about-susrutha-wellness.webp"
+              src="/images/susrutha-cottage-twilight.webp"
               alt="Warm Ayurvedic wellness courtyard at Susrutha"
               fill
               sizes="(max-width: 900px) 100vw, 52vw"

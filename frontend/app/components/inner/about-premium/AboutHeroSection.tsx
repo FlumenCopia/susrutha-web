@@ -31,7 +31,7 @@ const aboutValues = [
 ];
 
 export function AboutHeroSection() {
-  const imageSrc = "/images/about-susrutha-wellness.webp";
+  const imageSrc = "/images/susrutha-cottage-twilight.webp";
 
   return (
     <section className="about-hero-fullbleed">

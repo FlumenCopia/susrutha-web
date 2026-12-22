@@ -11,7 +11,7 @@ const packageCtaBenefits = [
 export function PackagesCTA() {
   return (
     <section className="packages-cta">
-      <Image src="/images/treatment-herbal-medicine.webp" alt="Ayurvedic herbs and mortar" fill sizes="100vw" />
+      <Image src="/images/susrutha-herbal-medicines.webp" alt="Ayurvedic herbs and mortar" fill sizes="100vw" />
       <div className="packages-cta-copy">
         <h2 style={{ color: "#ffffff", textShadow: "0 3px 16px rgba(0, 0, 0, 0.85)" }}>
           Not Sure Which Package Is Right for You?

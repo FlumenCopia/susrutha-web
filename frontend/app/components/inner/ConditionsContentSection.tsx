@@ -8,8 +8,8 @@ import { getPublicConditions, getImageDisplayUrl } from "@/app/services/api";
 const PAGE_SIZE = 8;
 
 const CONDITION_FALLBACK_IMAGES: Record<string, string> = {
-  psoriasis: "/images/treatment-herbal-medicine.webp",
-  eczema: "/images/treatment-herbal-medicine.webp",
+  psoriasis: "/images/susrutha-herbal-medicines.webp",
+  eczema: "/images/susrutha-herbal-medicines.webp",
   arthritis: "/images/treatment-panchakarma.webp",
   rheumatoid: "/images/treatment-panchakarma.webp",
   pcos: "/images/treatment-sirodhara.webp",

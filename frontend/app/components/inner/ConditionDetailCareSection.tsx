@@ -16,7 +16,7 @@ const TREATMENT_FALLBACK_IMAGES: Record<string, string> = {
   dhara: "/images/treatment-sirodhara.webp",
   shiro: "/images/treatment-sirodhara.webp",
   kizhi: "/images/treatment-njavarakizhi.webp",
-  herbal: "/images/treatment-herbal-medicine.webp",
+  herbal: "/images/susrutha-herbal-medicines.webp",
   skin: "/images/banner_cupping_therapy.jpg",
   eczema: "/images/banner_cupping_therapy.jpg",
   psoriasis: "/images/banner_cupping_therapy.jpg",

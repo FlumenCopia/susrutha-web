@@ -36,7 +36,7 @@ type TreatmentDetailReferencePageProps = {
 
 const BENEFIT_IMAGE_POOL = [
   "/images/opt_spine_joint.jpg",
-  "/images/treatment-herbal-medicine.webp",
+  "/images/susrutha-herbal-medicines.webp",
   "/images/banner_holistic_health.jpg",
   "/images/treatment-kati-vasti.webp",
   "/images/treatment-sirodhara.webp",
@@ -53,7 +53,7 @@ function getTreatmentDisplayImage(tx: any): string {
   if (slugKey.includes("kati") || slugKey.includes("basti") || slugKey.includes("vasthi")) return "/images/treatment-kati-vasti.webp";
   if (slugKey.includes("dhara") || slugKey.includes("shiro") || slugKey.includes("takra") || slugKey.includes("ksheera") || slugKey.includes("amla")) return "/images/treatment-sirodhara.webp";
   if (slugKey.includes("kizhi") || slugKey.includes("elakizhi") || slugKey.includes("bundle") || slugKey.includes("njavara")) return "/images/treatment-njavarakizhi.webp";
-  if (slugKey.includes("herbal") || slugKey.includes("shamana")) return "/images/treatment-herbal-medicine.webp";
+  if (slugKey.includes("herbal") || slugKey.includes("shamana")) return "/images/susrutha-herbal-medicines.webp";
   if (slugKey.includes("skin") || slugKey.includes("eczema") || slugKey.includes("cupping") || slugKey.includes("psoriasis")) return "/images/banner_cupping_therapy.jpg";
   return "/images/treatment-panchakarma.webp";
 }

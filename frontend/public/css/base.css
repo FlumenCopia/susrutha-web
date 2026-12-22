@@ -1298,7 +1298,7 @@ p {
   border-radius: 8px;
   background:
     linear-gradient(180deg, rgba(30, 17, 10, 0.06), rgba(30, 17, 10, 0.12)),
-    url("/images/legacy-verandah.webp") center / cover no-repeat;
+    url("/images/susrutha-cottage-verandah.webp") center / cover no-repeat;
   box-shadow: 0 18px 42px rgba(63, 64, 61, 0.12);
 }
 
@@ -2113,7 +2113,7 @@ p {
   grid-column: 1 / -1;
   background:
     linear-gradient(180deg, rgba(16, 24, 14, 0.04), rgba(16, 24, 14, 0.12)),
-    url("/images/ayurveda-hospital-garden.webp") center 54% / cover no-repeat;
+    url("/images/susrutha-campus-dusk.webp") center 54% / cover no-repeat;
 }
 
 .why-quote-card {
@@ -2219,7 +2219,7 @@ p {
   border-radius: 18px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(32, 49, 45, 0.18)),
-    url("/images/about-susrutha-wellness.webp") center / cover no-repeat;
+    url("/images/susrutha-cottage-twilight.webp") center / cover no-repeat;
   box-shadow: 0 24px 60px rgba(64, 43, 20, 0.12);
 }
 

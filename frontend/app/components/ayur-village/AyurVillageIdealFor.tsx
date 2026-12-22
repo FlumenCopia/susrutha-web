@@ -3,7 +3,7 @@ import { AyurVillageIcon } from "./AyurVillageIcon";
 
 const ayurVillageIdealFor = [
   { icon: "lotus", title: "Long-term Panchakarma Detox Patients", image: "/images/treatment-panchakarma.webp" },
-  { icon: "leaf", title: "Post-illness Convalescence & Rejuvenation", image: "/images/village_feature_nature.jpg" },
+  { icon: "leaf", title: "Post-illness Convalescence & Rejuvenation", image: "/images/susrutha-gramam-greenery.webp" },
   { icon: "lotus", title: "Stress Recovery & Mindful Relaxation", image: "/images/about-purpose-mission-bowl.webp" },
 ];
 
@@ -11,7 +11,7 @@ export function AyurVillageIdealFor() {
   return (
     <section className="ayur-village-ideal">
       <Image
-        src="/images/ayurveda-hospital-garden.webp"
+        src="/images/susrutha-campus-dusk.webp"
         alt="Ayurvedic therapy vessels and serene retreat"
         fill
         sizes="100vw"

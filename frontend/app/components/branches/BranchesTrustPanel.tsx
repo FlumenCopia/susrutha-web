@@ -99,7 +99,7 @@ export function BranchesTrustPanel() {
 
       <div className="branches-trust-image">
         <Image
-          src="/images/about-purpose-still-life.webp"
+          src="/images/susrutha-floral-uruli.webp"
           alt="Traditional Ayurvedic care setting"
           fill
           sizes="(max-width: 900px) 100vw, 42vw"

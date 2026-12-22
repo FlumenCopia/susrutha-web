@@ -17,7 +17,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     "Flagship 40-bed inpatient Kerala Ayurveda hospital opposite Christian College, Kattakada, Trivandrum. Classical Panchakarma suites, spine care & stroke rehabilitation by MD physicians.",
   path: "/branches/kattakada",
-  image: "/images/ayurveda-hospital-garden.webp",
+  image: "/images/susrutha-hospital-kattakada.webp",
   imageAlt: "Susrutha Institute of Ayurvedic Sciences 40-Bed Inpatient Hospital Kattakada",
   keywords: [
     "ayurvedic hospital kattakada",
@@ -94,7 +94,7 @@ export default async function KattakadaBranchPage() {
             <div className="branch-location-card" style={{ gridTemplateColumns: "1fr" }}>
               <div className="branch-location-image" style={{ height: "350px", position: "relative" }}>
                 <Image
-                  src="/images/ayurveda-hospital-garden.webp"
+                  src="/images/susrutha-hospital-kattakada.webp"
                   alt="Susrutha Ayurveda Hospital Kattakada 40-Bed Inpatient Campus"
                   fill
                   priority
