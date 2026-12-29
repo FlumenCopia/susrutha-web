@@ -61,6 +61,13 @@ export default async function KowdiarBranchPage() {
         return c === "KDR" || c === "KWR";
       })
     : null;
+  const visibleBranchDoctors = Array.isArray(branchDoctors)
+    ? branchDoctors.filter((doc: { slug?: string; name?: string }) => {
+        const slug = String(doc?.slug || "").trim().toLowerCase();
+        const name = String(doc?.name || "").trim();
+        return slug !== "dr-priyanka-r" && slug !== "dr-priyanka" && !/^dr\.?\s*priyanka\s+r\.?$/i.test(name);
+      })
+    : [];
   const branchSchema = generateBranchPageSchema("kowdiar");
   const faqSchema = generateFAQPageSchema(kowdiarFaqs);
 
@@ -143,6 +150,7 @@ export default async function KowdiarBranchPage() {
                   <Link href="/treatments/abhyangam">Abhyangam Rejuvenation</Link>
                   <Link href="/treatments/njavarakizhi">Kizhi Therapies</Link>
                   <Link href="/treatments/kati-basti">Kati Basti Spine Care</Link>
+                  <Link href="/treatments/ayurvedic-postnatal-care">Postnatal Care</Link>
                   <Link href="/conditions">Chronic Condition Pathways</Link>
                   <Link href="/packages">Wellness Care Packages</Link>
                 </div>
@@ -152,8 +160,8 @@ export default async function KowdiarBranchPage() {
                     Consulting Ayurvedic Physicians:
                   </h3>
                   <ul style={{ listStyle: "disc", paddingLeft: "1.25rem", color: "#4a5568", lineHeight: "1.8" }}>
-                    {Array.isArray(branchDoctors) && branchDoctors.length > 0 ? (
-                      branchDoctors.map((doc: any) => {
+                    {visibleBranchDoctors.length > 0 ? (
+                      visibleBranchDoctors.map((doc: any) => {
                         const branchAvail = findDoctorBranchAvailability(doc, liveBranch || "KDR");
                         const summary = branchAvail ? formatScheduleDaysSummary(branchAvail) : "";
                         const timing = branchAvail?.timings || "";
