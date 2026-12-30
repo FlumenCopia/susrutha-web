@@ -92,6 +92,17 @@ export function resolveBranchMapsUrl(branch?: BranchMapsLike | null, fallbackUrl
   return fallbackUrl || "";
 }
 
+export function resolveBranchRedirectUrl(
+  branch?: { redirectUrl?: string | null } | null,
+  fallbackHref = ""
+): string {
+  const raw = typeof branch?.redirectUrl === "string" ? branch.redirectUrl.trim() : "";
+  if (raw && ((raw.startsWith("/") && !raw.startsWith("//")) || /^https?:\/\//i.test(raw))) {
+    return raw;
+  }
+  return fallbackHref;
+}
+
 export const KOWDIAR_TIER1_LOCALITIES = [
   "Kowdiar",
   "Kuravankonam",

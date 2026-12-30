@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BranchLocationCard } from "./BranchLocationCard";
 import { type BranchIconName } from "./BranchIcons";
 import { getPublicBranches, getImageDisplayUrl } from "@/app/services/api";
-import { resolveBranchMapsUrl } from "@/app/lib/seo";
+import { resolveBranchMapsUrl, resolveBranchRedirectUrl } from "@/app/lib/seo";
 
 function normalizeBranchItems(data: any[]) {
   const sorted = [...data].sort((a: any, b: any) => (b.isMainBranch ? 1 : 0) - (a.isMainBranch ? 1 : 0));
@@ -37,7 +37,7 @@ function normalizeBranchItems(data: any[]) {
 
     return {
       id: branchSlug,
-      href: `/branches/${branchSlug}`,
+      href: resolveBranchRedirectUrl(b, `/branches/${branchSlug}`),
       title:
         b.name ||
         (isKowdiar

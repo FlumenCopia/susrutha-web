@@ -24,26 +24,53 @@ type BranchLocationCardProps = {
 };
 
 export function BranchLocationCard({ branch }: BranchLocationCardProps) {
+  const isExternalHref = /^https?:\/\//i.test(branch.href);
+
+  const mediaContent = (
+    <>
+      <Image src={branch.image} alt={`${branch.title} care environment`} fill sizes="(max-width: 900px) 100vw, 50vw" />
+      <span>{branch.label}</span>
+    </>
+  );
+
   return (
     <article
       className="branch-location-card"
       id={branch.id}
     >
-      <Link
-        href={branch.href}
-        className="branch-location-image"
-        style={{ display: "block" }}
-        aria-label={`View ${branch.title} branch details`}
-      >
-        <Image src={branch.image} alt={`${branch.title} care environment`} fill sizes="(max-width: 900px) 100vw, 50vw" />
-        <span>{branch.label}</span>
-      </Link>
+      {isExternalHref ? (
+        <a
+          href={branch.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="branch-location-image"
+          style={{ display: "block" }}
+          aria-label={`View ${branch.title} branch details`}
+        >
+          {mediaContent}
+        </a>
+      ) : (
+        <Link
+          href={branch.href}
+          className="branch-location-image"
+          style={{ display: "block" }}
+          aria-label={`View ${branch.title} branch details`}
+        >
+          {mediaContent}
+        </Link>
+      )}
 
       <div className="branch-location-body">
         <h3>
-          <Link href={branch.href} style={{ color: "inherit", textDecoration: "none" }}>
-            {branch.title}
-          </Link>
+          {isExternalHref ? (
+            <a href={branch.href} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>
+              {branch.title}
+            </a>
+          ) : (
+            <Link href={branch.href} style={{ color: "inherit", textDecoration: "none" }}>
+              {branch.title}
+            </Link>
+          )}
         </h3>
 
         <p className="branch-location-address">
@@ -80,10 +107,17 @@ export function BranchLocationCard({ branch }: BranchLocationCardProps) {
         ) : null}
 
         <div className="branch-location-actions">
-          <Link className="branches-button branches-button-primary" href={branch.href}>
-            View Branch
-            <BranchIcon name="arrow" />
-          </Link>
+          {isExternalHref ? (
+            <a className="branches-button branches-button-primary" href={branch.href} target="_blank" rel="noopener noreferrer">
+              View Branch
+              <BranchIcon name="arrow" />
+            </a>
+          ) : (
+            <Link className="branches-button branches-button-primary" href={branch.href}>
+              View Branch
+              <BranchIcon name="arrow" />
+            </Link>
+          )}
           {branch.mapsHref ? (
             <a className="branches-button branches-button-secondary" href={branch.mapsHref} target="_blank" rel="noopener noreferrer">
               Directions

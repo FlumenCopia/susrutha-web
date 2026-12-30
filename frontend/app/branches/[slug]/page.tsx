@@ -9,6 +9,7 @@ import { BranchesCTA } from "@/app/components/branches/BranchesCTA";
 import {
   buildRouteMetadata,
   resolveBranchMapsUrl,
+  resolveBranchRedirectUrl,
   SITE_URL,
   toAbsoluteUrl,
 } from "@/app/lib/seo";
@@ -43,6 +44,7 @@ type BranchRecord = {
   overview?: string;
   description?: string;
   mapsUrl?: string;
+  redirectUrl?: string;
   opdTimings?: string;
   address?: string | BranchAddress;
   contact?: {
@@ -185,6 +187,11 @@ export default async function DynamicBranchPage({ params }: DynamicBranchPagePro
   const canonicalSlug = getCanonicalBranchSlug(branch);
   if (canonicalSlug === "kattakada") redirect("/branches/kattakada");
   if (canonicalSlug === "kowdiar") redirect("/branches/kowdiar");
+
+  const customRedirect = resolveBranchRedirectUrl(branch, "");
+  if (customRedirect && customRedirect.replace(/\/+$/, "") !== `/branches/${canonicalSlug}`) {
+    redirect(customRedirect);
+  }
 
   const branchCode = String(branch.code || "").trim().toUpperCase();
   const branchDoctors = branchCode
