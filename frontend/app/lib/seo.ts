@@ -41,6 +41,57 @@ export const HOSPITAL_NAP = {
   },
 };
 
+type BranchAddressLike = {
+  street?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+};
+
+type BranchMapsLike = {
+  name?: string;
+  code?: string;
+  mapsUrl?: string;
+  address?: string | BranchAddressLike | null;
+};
+
+export function resolveBranchMapsUrl(branch?: BranchMapsLike | null, fallbackUrl?: string): string {
+  const rawUrl = typeof branch?.mapsUrl === "string" ? branch.mapsUrl.trim() : "";
+  if (rawUrl) {
+    return /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+  }
+
+  const code = String(branch?.code || "").trim().toUpperCase();
+  const nameLower = String(branch?.name || "").toLowerCase();
+  if (code === "KDR" || code === "KWR" || nameLower.includes("kowdiar")) {
+    return fallbackUrl || HOSPITAL_NAP.kowdiar.mapsUrl;
+  }
+  if (code === "KTK") {
+    return fallbackUrl || HOSPITAL_NAP.kattakada.mapsUrl;
+  }
+
+  const addrParts: string[] = [];
+  if (branch?.name && branch.name.trim()) {
+    addrParts.push(branch.name.trim());
+  }
+  if (typeof branch?.address === "string" && branch.address.trim()) {
+    addrParts.push(branch.address.trim());
+  } else if (branch?.address && typeof branch.address === "object") {
+    const { street, city, state, pincode } = branch.address;
+    [street, city, state, pincode].forEach((part) => {
+      if (typeof part === "string" && part.trim()) {
+        addrParts.push(part.trim());
+      }
+    });
+  }
+
+  if (addrParts.length > 0) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addrParts.join(", "))}`;
+  }
+
+  return fallbackUrl || "";
+}
+
 export const KOWDIAR_TIER1_LOCALITIES = [
   "Kowdiar",
   "Kuravankonam",

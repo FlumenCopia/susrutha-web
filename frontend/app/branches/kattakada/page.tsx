@@ -5,7 +5,7 @@ import { SiteShell } from "@/app/components/common/SiteShell";
 import { JsonLd } from "@/app/components/common/JsonLd";
 import { BranchesTrustPanel } from "@/app/components/branches/BranchesTrustPanel";
 import { BranchesCTA } from "@/app/components/branches/BranchesCTA";
-import { buildRouteMetadata, HOSPITAL_NAP } from "@/app/lib/seo";
+import { buildRouteMetadata, HOSPITAL_NAP, resolveBranchMapsUrl } from "@/app/lib/seo";
 import { generateBranchPageSchema, generateFAQPageSchema } from "@/app/utils/jsonLd";
 import { getPublicBranches, getPublicDoctorsByDepartment } from "@/app/services/api";
 import { findDoctorBranchAvailability, formatScheduleDaysSummary } from "@/app/lib/schedule";
@@ -219,7 +219,7 @@ export default async function KattakadaBranchPage() {
 
                 <div style={{ marginTop: "2rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}>
                   <a
-                    href={HOSPITAL_NAP.kattakada.mapsUrl}
+                    href={resolveBranchMapsUrl(liveBranch, HOSPITAL_NAP.kattakada.mapsUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="branches-btn-secondary"

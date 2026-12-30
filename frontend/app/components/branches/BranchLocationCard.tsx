@@ -4,6 +4,7 @@ import { BranchIcon, type BranchIconName } from "./BranchIcons";
 
 export type Branch = {
   id: string;
+  href: string;
   title: string;
   label: string;
   description: string;
@@ -28,13 +29,22 @@ export function BranchLocationCard({ branch }: BranchLocationCardProps) {
       className="branch-location-card"
       id={branch.id}
     >
-      <div className="branch-location-image">
+      <Link
+        href={branch.href}
+        className="branch-location-image"
+        style={{ display: "block" }}
+        aria-label={`View ${branch.title} branch details`}
+      >
         <Image src={branch.image} alt={`${branch.title} care environment`} fill sizes="(max-width: 900px) 100vw, 50vw" />
         <span>{branch.label}</span>
-      </div>
+      </Link>
 
       <div className="branch-location-body">
-        <h3>{branch.title}</h3>
+        <h3>
+          <Link href={branch.href} style={{ color: "inherit", textDecoration: "none" }}>
+            {branch.title}
+          </Link>
+        </h3>
 
         <p className="branch-location-address">
           <BranchIcon name="pin" />
@@ -48,10 +58,12 @@ export function BranchLocationCard({ branch }: BranchLocationCardProps) {
             <BranchIcon name="clock" />
             {branch.hours}
           </span>
-          <a href={`tel:${branch.phone.replaceAll(" ", "")}`}>
-            <BranchIcon name="phone" />
-            {branch.phone}
-          </a>
+          {branch.phone ? (
+            <a href={`tel:${branch.phone.replaceAll(" ", "")}`}>
+              <BranchIcon name="phone" />
+              {branch.phone}
+            </a>
+          ) : null}
         </div>
 
         <div className="branch-location-tags">
@@ -60,20 +72,24 @@ export function BranchLocationCard({ branch }: BranchLocationCardProps) {
           ))}
         </div>
 
-        <p className="branch-location-doctors">
-          <BranchIcon name="check" />
-          {branch.doctors}
-        </p>
+        {branch.doctors.length > 0 ? (
+          <p className="branch-location-doctors">
+            <BranchIcon name="check" />
+            {branch.doctors.join(", ")}
+          </p>
+        ) : null}
 
         <div className="branch-location-actions">
-          <Link className="branches-button branches-button-primary" href="/contact-us">
-            Connect With Us
+          <Link className="branches-button branches-button-primary" href={branch.href}>
+            View Branch
             <BranchIcon name="arrow" />
           </Link>
-          <a className="branches-button branches-button-secondary" href={branch.mapsHref} target="_blank" rel="noreferrer">
-            Directions
-            <BranchIcon name="arrow" />
-          </a>
+          {branch.mapsHref ? (
+            <a className="branches-button branches-button-secondary" href={branch.mapsHref} target="_blank" rel="noopener noreferrer">
+              Directions
+              <BranchIcon name="arrow" />
+            </a>
+          ) : null}
         </div>
       </div>
     </article>

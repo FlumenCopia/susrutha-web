@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import {
+  getPublicBranches,
   getPublicTreatments,
   getPublicConditions,
   getPublicBlogs,
@@ -118,8 +119,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Error fetching care packages for sitemap:", e);
   }
 
+  let branchRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const items = await getPublicBranches();
+    if (Array.isArray(items)) {
+      branchRoutes = items
+        .map((b: { slug?: string; code?: string; name?: string; updatedAt?: string }) => {
+          const code = String(b.code || "").trim().toUpperCase();
+          const nameLower = String(b.name || "").toLowerCase();
+          if (code === "KTK" || code === "KDR" || code === "KWR" || nameLower.includes("kowdiar")) {
+            return null;
+          }
+          const slug = b.slug?.trim().toLowerCase() || (code ? code.toLowerCase() : "");
+          if (!slug) return null;
+          return {
+            url: `${baseUrl}/branches/${slug}`,
+            lastModified: b.updatedAt ? new Date(b.updatedAt) : now,
+            changeFrequency: "weekly" as const,
+            priority: 0.85,
+          };
+        })
+        .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+    }
+  } catch (e) {
+    console.error("Error fetching branches for sitemap:", e);
+  }
+
   return [
     ...staticRoutes,
+    ...branchRoutes,
     ...treatmentRoutes,
     ...conditionRoutes,
     ...doctorRoutes,
