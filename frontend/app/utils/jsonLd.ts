@@ -3,6 +3,7 @@ import { HOSPITAL_NAP, KOWDIAR_TIER1_LOCALITIES, SITE_URL, toAbsoluteUrl } from 
 const SOCIAL_SAME_AS = [
   "https://www.facebook.com/susruthaayurvedatvm",
   "https://www.instagram.com/susruthaayurvedatvm/",
+  "https://www.youtube.com/@susruthaayurveda2026",
 ];
 
 const AREA_SERVED_HIERARCHY = [

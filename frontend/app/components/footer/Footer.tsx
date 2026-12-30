@@ -76,7 +76,7 @@ export function Footer() {
     website: string;
   }>({
     facebook: "https://www.facebook.com/susruthaayurvedatvm",
-    youtube: "https://youtube.com",
+    youtube: "https://www.youtube.com/@susruthaayurveda2026",
     instagram: "https://www.instagram.com/susruthaayurvedatvm/",
     website: "https://susruthaayurveda.com",
   });
@@ -114,8 +114,8 @@ export function Footer() {
           }
           const social = settings.SOCIAL || {};
           setSocialLinks({
-            facebook: formatExternalUrl(social.facebook, "https://www.facebook.com/susruthaayurvedatvm"),
-            youtube: formatExternalUrl(social.youtube, "https://youtube.com"),
+            facebook: "https://www.facebook.com/susruthaayurvedatvm",
+            youtube: "https://www.youtube.com/@susruthaayurveda2026",
             instagram: formatExternalUrl(social.instagram, "https://www.instagram.com/susruthaayurvedatvm/"),
             website: formatExternalUrl(social.website, "https://susruthaayurveda.com"),
           });
