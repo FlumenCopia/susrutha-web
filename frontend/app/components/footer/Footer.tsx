@@ -230,11 +230,12 @@ export function Footer() {
             </p>
             <div className="luxury-footer-brochure-wrap">
               <a
-                href="/images/e-brochure.pdf"
+                href="/images/susrutha-ayurveda-brochure.pdf"
+                download="Susrutha-Ayurveda-Brochure.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="luxury-footer-brochure-btn"
-                aria-label="Open Susrutha Hospital E-Brochure PDF"
+                aria-label="Download Susrutha Ayurveda Brochure PDF"
               >
                 <FileText size={16} strokeWidth={2} />
                 <span>Hospital Brochure</span>
