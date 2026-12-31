@@ -22,7 +22,7 @@ const navSections = [
       { label: "About Us", href: "/about-us" },
       { label: "Our Doctors", href: "/doctors" },
       { label: "Affiliations", href: "/affiliations" },
-      { label: "Ayur Village", href: "/ayurveda-village" },
+      { label: "Ayurveda Retreat", href: "/ayurveda-village" },
       { label: "Facilities", href: "/facilities" },
       { label: "Blogs & Articles", href: "/blogs" },
     ],
@@ -42,7 +42,7 @@ const navSections = [
     links: [
       { label: "Kattakada Main Hospital", href: "/branches/kattakada" },
       { label: "Kowdiar City Clinic", href: "/branches/kowdiar" },
-      { label: "Ayur Village", href: "/ayurveda-village" },
+      { label: "Ayurveda Retreat", href: "/ayurveda-village" },
       { label: "Departments", href: "/departments" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms & Disclaimer", href: "/terms" },

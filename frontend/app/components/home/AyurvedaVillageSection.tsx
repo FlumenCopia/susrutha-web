@@ -35,10 +35,10 @@ export function AyurvedaVillageSection() {
   return (
     <section className="ayurveda-village-section" aria-labelledby="ayurveda-village-title" style={{ position: "relative" }}>
       <div className="village-copy-panel">
-        <span className="village-eyebrow">Ayurveda Village Experience</span>
-        <p>Our most exclusive offer for our guest, is the Susrutha Ayurveda Gramam. Located 20 kilometers away from Trivandrum International Airport, Susrutha Ayurveda Gramam is a specially designed ayurvedic villege, catering to the need of the guests, who are looking for an escape from busy routines. Four Ergonomically Designed Cottage, built in tune with Traditional Kerala Architechture, are furnished luxuriously with all amenities, including private treatment room for individual cottage, where one can enjoy the ayurvedic treatments in total privacy.</p>
+        <span className="village-eyebrow">Ayurveda Retreat Experience</span>
+        <p>Our most exclusive offer for our guests is the Susrutha Ayurveda Retreat at Jyothirmadom, Mulayamcode, Kattakada PO., Pin 695572. Located 20 kilometers away from Trivandrum International Airport, Susrutha Ayurveda Retreat is a specially designed Ayurvedic retreat catering to guests looking for an escape from busy routines. Four ergonomically designed cottages, built in tune with traditional Kerala architecture, are furnished luxuriously with all amenities, including a private treatment room for each cottage, where one can enjoy Ayurvedic treatments in total privacy.</p>
         <Link className="village-link" href="/ayurveda-village">
-          Explore Ayurveda Village
+          Explore Ayurveda Retreat
           <span aria-hidden="true">&rarr;</span>
         </Link>
       </div>
@@ -46,7 +46,7 @@ export function AyurvedaVillageSection() {
       <div className="village-image-panel" style={{ position: "relative" }}>
         <Image
           src="/images/susrutha-village-walkway.webp"
-          alt="Ayurveda village pathway with traditional cottages"
+          alt="Susrutha Ayurveda Retreat pathway with traditional cottages"
           fill
           sizes="(max-width: 800px) 100vw, 34vw"
         />

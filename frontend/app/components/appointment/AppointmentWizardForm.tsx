@@ -820,7 +820,7 @@ function AppointmentWizardContent() {
                 <div className="apt-step-fade">
                   <div className="step-title-block">
                     <h2>Select Preferred Location</h2>
-                    <p>Choose an in-person hospital visit or Ayur Village retreat campus</p>
+                    <p>Choose an in-person hospital visit or Susrutha Ayurveda Retreat campus</p>
                   </div>
 
                   {/* Branch Selection Grid */}
@@ -1903,7 +1903,7 @@ function AppointmentWizardContent() {
               <div className="summary-item">
                 <span>Booking Type:</span>
                 <strong>
-                  {bookingMode === "PACKAGE" ? "Ayur Village Stay" : bookingMode === "TREATMENT" ? "Therapy Session" : "Hospital OPD Visit"}
+                  {bookingMode === "PACKAGE" ? "Ayurveda Retreat Stay" : bookingMode === "TREATMENT" ? "Therapy Session" : "Hospital OPD Visit"}
                 </strong>
               </div>
 

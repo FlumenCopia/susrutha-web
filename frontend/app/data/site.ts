@@ -37,7 +37,7 @@ export const navigation = [
     children: [
       { label: "Kattakada Hospital", href: "/branches#kattakada" },
       { label: "Kowdiar OP Outlet", href: "/branches#kowdiar" },
-      { label: "Ayurveda Village", href: "/ayurveda-village" },
+      { label: "Ayurveda Retreat", href: "/ayurveda-village" },
     ],
   },
   { label: "Contact", href: "/contact-us" },
@@ -94,7 +94,7 @@ export const footerLinks = [
     links: [
       { label: "Kattakada Hospital", href: "/branches/kattakada" },
       { label: "Kowdiar Clinic", href: "/branches/kowdiar" },
-      { label: "Ayurveda Village", href: "/ayurveda-village" },
+      { label: "Ayurveda Retreat", href: "/ayurveda-village" },
     ],
   },
 ];

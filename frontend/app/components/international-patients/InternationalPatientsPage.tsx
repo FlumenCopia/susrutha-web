@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { InternationalPatientsIcon, type InternationalPatientsIconName } from "./InternationalPatientsIcon";
-import { getPublicPackages, getPublicSettings, getImageDisplayUrl, submitContactEnquiry } from "@/app/services/api";
+import { getPublicFacilities, getPublicPackages, getPublicSettings, getImageDisplayUrl, submitContactEnquiry } from "@/app/services/api";
 
-const internationalFacilities = [
-  { title: "Inpatient Suites", subtitle: "Private air-conditioned rooms", text: "Comfortable private suites with attendant beds and attached washrooms.", image: "/images/kowdiar_gallery_01.webp" },
-  { title: "Panchakarma Units", subtitle: "Traditional wooden therapy tables", text: "Dedicated Panchakarma therapy suites with traditional wooden droni.", image: "/images/treatment-panchakarma.webp" },
-];
+type InternationalFacilityItem = {
+  key: string;
+  title: string;
+  text: string;
+  image: string;
+  popular?: boolean;
+};
 
 const internationalFaqsList = [
   { q: "How do I apply for a Medical Visa?", a: "We provide official medical invitation letters upon initial consultation." },
@@ -35,6 +38,7 @@ const internationalSupportItems: Array<{ title: string; icon: InternationalPatie
 export function InternationalPatientsPage() {
   const [packages, setPackages] = useState<any[]>(internationalPrograms);
   const [loadingPackages, setLoadingPackages] = useState(true);
+  const [facilities, setFacilities] = useState<InternationalFacilityItem[]>([]);
 
   // International Patient Enquiry Form State
   const [formData, setFormData] = useState({
@@ -54,10 +58,24 @@ export function InternationalPatientsPage() {
     async function loadCmsData() {
       try {
         setLoadingPackages(true);
-        const [data, settings] = await Promise.all([
+        const [data, facilitiesData, settings] = await Promise.all([
           getPublicPackages().catch(() => []),
+          getPublicFacilities().catch(() => []),
           getPublicSettings().catch(() => null),
         ]);
+
+        if (Array.isArray(facilitiesData) && facilitiesData.length > 0) {
+          const mappedFacilities: InternationalFacilityItem[] = facilitiesData.map((f: any, idx: number) => ({
+            key: String(f._id || f.slug || f.title || f.name || idx),
+            title: f.title || f.name || "Facility",
+            text: f.description || f.overview || f.summary || "",
+            image: (f.image || f.coverImage) ? getImageDisplayUrl(f.image || f.coverImage) : "/images/treatment-panchakarma.webp",
+            popular: Boolean(f.isFeatured),
+          }));
+          setFacilities(mappedFacilities);
+        } else {
+          setFacilities([]);
+        }
 
         if (settings && typeof settings === "object") {
           const general = (settings as any).GENERAL || (settings as any).GENERAL_SETTINGS || {};
@@ -100,7 +118,7 @@ export function InternationalPatientsPage() {
           <div className="conditions-hero-serene-middle-wrapper">
             <div className="conditions-hero-serene-middle">
               <p className="conditions-hero-serene-quote">
-                At Susrutha Ayurveda Gramam, we welcome patients from around the world to experience authentic Kerala
+                At Susrutha Ayurveda Retreat, we welcome patients from around the world to experience authentic Kerala
                 Ayurveda with personalized care, modern facilities, and a tranquil healing environment.
               </p>
             </div>
@@ -454,33 +472,35 @@ export function InternationalPatientsPage() {
         </div>
       </section>
 
-      {/* Facilities Preview */}
-      <section className="international-facilities" aria-labelledby="international-facilities-title">
-        <div className="international-strip-head">
-          <h2 id="international-facilities-title">Facilities that support classical care</h2>
-        </div>
+      {/* Facilities Preview (Dynamic from Backend) */}
+      {facilities.length > 0 ? (
+        <section className="international-facilities" aria-labelledby="international-facilities-title">
+          <div className="international-strip-head">
+            <h2 id="international-facilities-title">Facilities that support classical care</h2>
+          </div>
 
-        <div className="international-facility-grid">
-          {internationalFacilities.map((facility) => {
-            const isPopular = "popular" in facility && facility.popular;
+          <div className="international-facility-grid">
+            {facilities.map((facility) => {
+              const isPopular = Boolean(facility.popular);
 
-            return (
-              <article className="international-facility-card" data-popular={isPopular ? "true" : undefined} key={facility.title}>
-                <h3>{facility.title}</h3>
-                {isPopular ? <b>Popular</b> : null}
-                <p>{facility.text}</p>
-                <div className="international-facility-image">
-                  <Image src={facility.image} alt={facility.title} fill sizes="(max-width: 760px) 100vw, 16vw" />
-                </div>
-                <Link href="/facilities">
-                  Explore
-                  <InternationalPatientsIcon name="arrow" />
-                </Link>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+              return (
+                <article className="international-facility-card" data-popular={isPopular ? "true" : undefined} key={facility.key}>
+                  <h3>{facility.title}</h3>
+                  {isPopular ? <b>Popular</b> : null}
+                  {facility.text ? <p>{facility.text}</p> : null}
+                  <div className="international-facility-image">
+                    <Image src={facility.image} alt={facility.title} fill sizes="(max-width: 760px) 100vw, 16vw" />
+                  </div>
+                  <Link href="/facilities">
+                    Explore
+                    <InternationalPatientsIcon name="arrow" />
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {/* Welcome Video Banner */}
       <section className="international-welcome-banner" aria-labelledby="international-welcome-title">
@@ -501,7 +521,7 @@ export function InternationalPatientsPage() {
             We welcome you
           </h2>
           <p className="international-welcome-desc">
-            Patients from around the world trust Susrutha Gramam for safe, effective and compassionate care.
+            Patients from around the world trust Susrutha Ayurveda Retreat for safe, effective and compassionate care.
           </p>
 
           <div className="international-welcome-stats-row">

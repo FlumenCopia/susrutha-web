@@ -40,8 +40,8 @@ const milestones: Milestone[] = [
   },
   {
     year: "2015",
-    title: "Ayurveda Village",
-    copy: "Opened Gramam Ayurveda Village for holistic living.",
+    title: "Ayurveda Retreat",
+    copy: "Opened Susrutha Ayurveda Retreat for holistic living.",
     icon: "village",
   },
   {

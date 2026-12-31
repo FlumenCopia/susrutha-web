@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AyurVillageIcon } from "./AyurVillageIcon";
 
 const ayurVillageHeroFeatures = [
-  { icon: "lotus", title: "Authentic Gramam Setting", text: "Serene village environment dedicated to classical healing.", image: "/images/susrutha-gramam-greenery.webp" },
+  { icon: "lotus", title: "Authentic Ayurveda Retreat Setting", text: "Serene retreat environment dedicated to classical healing.", image: "/images/susrutha-gramam-greenery.webp" },
   { icon: "leaf", title: "Sattvic Nutrition", text: "Fresh organic meals prepared strictly according to Vaidya recommendations.", image: "/images/about-purpose-mission-bowl.webp" },
 ];
 
@@ -13,7 +13,7 @@ export function AyurVillageHero() {
       <Image
         className="ayur-village-hero-bg"
         src="/images/susrutha-village-walkway.webp"
-        alt="Traditional Kerala Ayurveda Gramam cottages surrounded by greenery"
+        alt="Traditional Kerala Susrutha Ayurveda Retreat cottages surrounded by greenery"
         fill
         priority
         sizes="100vw"
@@ -21,13 +21,13 @@ export function AyurVillageHero() {
       />
       <div className="ayur-village-hero-copy">
         <h1 className="ayur-village-hero-title" style={{ color: "#ffffff", textShadow: "0 3px 16px rgba(0, 0, 0, 0.85)" }}>
-          Susrutha Ayurveda Gramam
+          Susrutha Ayurveda Retreat
         </h1>
         <p style={{ color: "rgba(255, 255, 255, 0.95)", textShadow: "0 2px 10px rgba(0, 0, 0, 0.85)" }}>
-          Traditional Kerala cottages with private treatment suites — just 20 km from Trivandrum International Airport.
+          Jyothirmadom, Mulayamcode, Kattakada PO., Pin 695572. Traditional Kerala cottages with private treatment suites — just 20 km from Trivandrum International Airport.
         </p>
         <Link className="ayur-village-button ayur-village-button-light" href="/appointment?package=rejuvenation-package&type=PACKAGE_BOOKING">
-          Enquire for a Gramam Stay
+          Enquire for a Retreat Stay
           <AyurVillageIcon name="arrow" />
         </Link>
       </div>

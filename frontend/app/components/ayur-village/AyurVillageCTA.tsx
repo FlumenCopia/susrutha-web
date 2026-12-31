@@ -8,7 +8,7 @@ export function AyurVillageCTA() {
       <div className="ayur-village-cta-bg-wrap" aria-hidden="true">
         <Image
           src="/images/banner_calm_retreat.jpg"
-          alt="Ayur Village Retreat"
+          alt="Susrutha Ayurveda Retreat"
           fill
           priority
           sizes="(max-width: 1200px) 100vw, 1280px"
@@ -22,8 +22,8 @@ export function AyurVillageCTA() {
           <AyurVillageIcon name="calendar" />
         </span>
         <div className="ayur-village-cta-text">
-          <h2 style={{ color: "#ffffff", fontWeight: 700, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>Begin your Gramam healing journey</h2>
-          <p style={{ color: "rgba(255, 255, 255, 0.95)", fontWeight: 500, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>A residential stay that restores balance, health, and vitality.</p>
+          <h2 style={{ color: "#ffffff", fontWeight: 700, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>Begin your Ayurveda Retreat healing journey</h2>
+          <p style={{ color: "rgba(255, 255, 255, 0.95)", fontWeight: 500, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>Jyothirmadom, Mulayamcode, Kattakada PO., Pin 695572 — a residential stay that restores balance, health, and vitality.</p>
         </div>
       </div>
 

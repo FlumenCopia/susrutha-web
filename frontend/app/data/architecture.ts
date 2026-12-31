@@ -148,7 +148,7 @@ export const desktopNavigation: LinkItem[] = [
       { label: "International Patients", href: "/international-patients" },
       { label: "Affiliations", href: "/affiliations" },
       { label: "Hospital Branches", href: "/branches" },
-      { label: "Ayur Village", href: "/ayurveda-village" },
+      { label: "Ayurveda Retreat", href: "/ayurveda-village" },
       { label: "Care Packages", href: "/packages" },
       { label: "Hospital Facilities", href: "/facilities" },
       { label: "Media & Gallery Hub", href: "/gallery" },
@@ -753,7 +753,7 @@ export const basePages: Record<string, PageContent> = {
     ],
     sections: [
       { title: "Contact form fields", text: "The form captures enough detail for routing without feeling heavy.", items: ["Name", "Phone", "Concern", "Preferred branch", "Message"] },
-      { title: "Map and branches", text: "Embed Google Maps and list branch timings, addresses, and phone numbers.", items: ["Kattakada", "Kowdiar", "Ayurveda Village"] },
+      { title: "Map and branches", text: "Embed Google Maps and list branch timings, addresses, and phone numbers.", items: ["Kattakada", "Kowdiar", "Ayurveda Retreat"] },
     ],
     cta: { title: "Ready to book?", text: "Use the appointment flow for date, doctor, department, and confirmation details.", href: "/appointment", label: "Book Appointment" },
   },
@@ -821,7 +821,7 @@ export const basePages: Record<string, PageContent> = {
       { label: "Home", href: "/" },
       { label: "International Affiliations", href: "/affiliations" },
     ],
-    intro: "Susrutha Ayurveda Gramam and Hospital bridges centuries of traditional Kerala Ayurvedic heritage with modern global medical science through its esteemed international collaboration with Dr. Satish Asotra (Ph.D., MBA, AHC, CAS) based in the United States.",
+    intro: "Susrutha Ayurveda Retreat and Hospital bridges centuries of traditional Kerala Ayurvedic heritage with modern global medical science through its esteemed international collaboration with Dr. Satish Asotra (Ph.D., MBA, AHC, CAS) based in the United States.",
     highlights: [
       { title: "Dr. Satish Asotra (USA)", text: "Physiologist, Biochemist, and Clinical Ayurvedic Specialist based in California, USA.", href: "https://www.drasotra.com/affiliations" },
       { title: "Global Patient Care", text: "Seamless consultation, evaluation, and inpatient admission pathway for international and US patients." },

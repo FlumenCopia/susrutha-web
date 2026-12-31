@@ -54,13 +54,13 @@ export function AyurVillageRoutineSection() {
       <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
         <div style={{ textAlign: "center", maxWidth: "700px", margin: "0 auto 36px" }}>
           <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "4px 14px", borderRadius: "999px", background: "rgba(181, 122, 37, 0.12)", color: "#9a651e", fontWeight: 800, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" }}>
-            Gramam Dinacharya
+            Ayurveda Retreat Dinacharya
           </span>
           <h2 style={{ fontSize: "28px", fontWeight: 800, color: "#1c2a23", marginBottom: "8px", lineHeight: "1.25" }}>
-            A Day at Susrutha Ayur Village
+            A Day at Susrutha Ayurveda Retreat
           </h2>
           <p style={{ fontSize: "14.5px", color: "#556655", lineHeight: "1.55" }}>
-            Healing at Gramam follows the classical Ayurvedic daily rhythm (Dinacharya) designed to maximize metabolic absorption and cellular rejuvenation.
+            Healing at Susrutha Ayurveda Retreat follows the classical Ayurvedic daily rhythm (Dinacharya) designed to maximize metabolic absorption and cellular rejuvenation.
           </p>
         </div>
 

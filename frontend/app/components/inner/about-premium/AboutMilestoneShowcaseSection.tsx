@@ -23,8 +23,8 @@ const showcaseMilestones: ShowcaseMilestone[] = [
   },
   {
     year: "2010",
-    title: "Ayurveda Village",
-    copy: "Gramam cottages opened for holistic living experience.",
+    title: "Ayurveda Retreat",
+    copy: "Ayurveda Retreat cottages opened for holistic living experience.",
     icon: "leaf",
     image: "/images/susrutha-cottage-front.webp",
   },

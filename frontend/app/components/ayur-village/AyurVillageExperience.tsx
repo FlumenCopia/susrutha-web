@@ -14,18 +14,19 @@ export function AyurVillageExperience() {
       <div className="ayur-village-video-card">
         <Image
           src="/images/susrutha-cottage-verandah.webp"
-          alt="Ayurveda Gramam garden path and traditional cottage"
+          alt="Susrutha Ayurveda Retreat garden path and traditional cottage"
           fill
           sizes={experienceImageSizes}
         />
-        <strong>Experience Ayur Village</strong>
+        <strong>Experience Susrutha Ayurveda Retreat</strong>
       </div>
 
       <div className="ayur-village-experience-copy">
         <h2>An experience of privacy, not performance</h2>
         <p>
-          Four traditional Kerala cottages with private treatment rooms — a quiet healing retreat for rejuvenation
-          programmes, international guests, and those seeking privacy beyond the hospital ward.
+          Located at Jyothirmadom, Mulayamcode, Kattakada PO., Pin 695572. Four traditional Kerala cottages with private
+          treatment rooms — a quiet healing retreat for rejuvenation programmes, international guests, and those seeking
+          privacy beyond the hospital ward.
         </p>
         <div className="ayur-village-feature-grid">
           {ayurVillageExperienceCards.map((card) => (

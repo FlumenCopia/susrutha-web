@@ -63,7 +63,7 @@ export function AyurVillagePackagesSection() {
           ]);
         }
       } catch (err) {
-        console.error("Failed to load Ayur Village packages:", err);
+        console.error("Failed to load Ayurveda Retreat packages:", err);
       } finally {
         setLoading(false);
       }
@@ -75,13 +75,13 @@ export function AyurVillagePackagesSection() {
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
         <div style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 36px" }}>
           <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "4px 14px", borderRadius: "999px", background: "rgba(181, 122, 37, 0.12)", color: "#9a651e", fontWeight: 800, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" }}>
-            Gramam Residential Programs
+            Ayurveda Retreat Residential Programs
           </span>
           <h2 style={{ fontSize: "28px", fontWeight: 800, color: "#1c2a23", marginBottom: "8px", lineHeight: "1.25" }}>
             Physician-Guided Care Packages
           </h2>
           <p style={{ fontSize: "14.5px", color: "#556655", lineHeight: "1.55" }}>
-            Every stay at Susrutha Ayurveda Gramam is customized by our Chief Vaidyas, combining daily Panchakarma therapies, herbal medicine, and organic Pathya dining.
+            Every stay at Susrutha Ayurveda Retreat is customized by our Chief Vaidyas, combining daily Panchakarma therapies, herbal medicine, and organic Pathya dining.
           </p>
         </div>
 

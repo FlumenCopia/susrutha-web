@@ -29,7 +29,7 @@ export function InternationalHero() {
           <em>Caring beyond borders.</em>
         </h1>
         <p>
-          At Susrutha Ayurveda Gramam, we combine ancient healing traditions with modern care to offer a personalised
+          At Susrutha Ayurveda Retreat, we combine ancient healing traditions with modern care to offer a personalised
           and seamless experience for patients from around the world.
         </p>
 
@@ -55,7 +55,7 @@ export function InternationalHero() {
       <div className="international-hero-visual">
         <Image
           src="/images/susrutha-village-walkway.webp"
-          alt="Traditional Kerala Ayurveda Gramam cottages in a peaceful garden"
+          alt="Traditional Kerala Susrutha Ayurveda Retreat cottages in a peaceful garden"
           fill
           priority
           sizes="(max-width: 900px) 100vw, 58vw"

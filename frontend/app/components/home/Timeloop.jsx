@@ -34,7 +34,7 @@ const FEATURES = [
 
   {
     year: "2010",
-    text: "Started Susrutha Ayurveda village.",
+    text: "Started Susrutha Ayurveda Retreat.",
   },
 
  {
